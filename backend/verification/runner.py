@@ -10,6 +10,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from .packs import get_contract_pack
+from .rasterion import Parameters as RasterionParameters
 
 VERILATOR_IMAGE = "verilator/verilator:v5.050"
 
@@ -28,13 +29,17 @@ class SimulationParameters:
             raise ValueError("DEPTH must be between 1 and 1024")
         if not 2 <= self.requesters <= 32:
             raise ValueError("REQUESTERS must be between 2 and 32")
-        get_contract_pack(self.contract_id)
+        if self.contract_id not in {"fifo", "arbiter"}:
+            raise ValueError(f"unknown contractId: {self.contract_id}")
+
+
+ContractParameters = SimulationParameters | RasterionParameters
 
 
 @dataclass(frozen=True)
 class SimulationOutcome:
     status: str
-    parameters: SimulationParameters
+    parameters: ContractParameters
     failures: list[object]
     observations: list[object]
     stdout: str
@@ -43,7 +48,7 @@ class SimulationOutcome:
     trace_path: Path | None
 
 
-def render_testbench(transactions: list[object], parameters: SimulationParameters) -> str:
+def render_testbench(transactions: list[object], parameters: ContractParameters) -> str:
     return get_contract_pack(parameters.contract_id).render_testbench(transactions, parameters)
 
 
@@ -84,12 +89,12 @@ def _version(workspace: Path) -> str | None:
     return result.stdout.strip() or result.stderr.strip() or None
 
 
-def _parse_observations(stdout: str, parameters: SimulationParameters) -> list[object]:
+def _parse_observations(stdout: str, parameters: ContractParameters) -> list[object]:
     return get_contract_pack(parameters.contract_id).parse_observations(stdout)
 
 
 def _compare(
-    transactions: list[object], parameters: SimulationParameters, observations: list[object]
+    transactions: list[object], parameters: ContractParameters, observations: list[object]
 ) -> list[object]:
     return get_contract_pack(parameters.contract_id).compare(transactions, parameters, observations)
 
@@ -97,7 +102,7 @@ def _compare(
 def run_local_simulation(
     source: Path,
     transactions: list[object],
-    parameters: SimulationParameters,
+    parameters: ContractParameters,
     workspace: Path,
     timeout_seconds: int = 20,
 ) -> SimulationOutcome:
@@ -144,7 +149,7 @@ def run_local_simulation(
     observations = _parse_observations(simulated.stdout, parameters)
     if simulated.returncode != 0:
         return SimulationOutcome(
-            "infrastructure_failure",
+            "simulator_error" if isinstance(parameters, RasterionParameters) else "infrastructure_failure",
             parameters,
             [],
             observations,
@@ -154,7 +159,15 @@ def run_local_simulation(
             workspace / "trace.vcd" if (workspace / "trace.vcd").exists() else None,
         )
 
-    failures = _compare(transactions, parameters, observations)
+    pack = get_contract_pack(parameters.contract_id)
+    trace = workspace / "trace.vcd"
+    incomplete = pack.check_observations(transactions, observations) if pack.check_observations else None
+    if incomplete:
+        return SimulationOutcome(
+            "checker_inconclusive", parameters, [], observations, simulated.stdout,
+            f"{compiled.stderr}{simulated.stderr}\n{incomplete}", version, trace if trace.exists() else None,
+        )
+    failures = pack.compare(transactions, parameters, observations)
     return SimulationOutcome(
         "functional_mismatch" if failures else "passed",
         parameters,
@@ -163,7 +176,7 @@ def run_local_simulation(
         simulated.stdout,
         compiled.stderr + simulated.stderr,
         version,
-        workspace / "trace.vcd" if (workspace / "trace.vcd").exists() else None,
+        trace if trace.exists() else None,
     )
 
 

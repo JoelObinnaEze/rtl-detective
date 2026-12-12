@@ -9,6 +9,7 @@ from pathlib import Path
 from backend.api import TERMINAL_STATES, CreateRunRequest
 from backend.providers.nebius import DEFAULT_BASE_URL, NebiusProvider, ProviderError
 from backend.service import RunManager
+from backend.verification.regression import CASES, PROFILES, regress, replay
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -24,6 +25,17 @@ def _parser() -> argparse.ArgumentParser:
     verify.add_argument("--depth", type=int)
     verify.add_argument("--requesters", type=int)
     verify.add_argument("--artifacts", type=Path, default=Path("artifacts"))
+
+    regression = subcommands.add_parser("regress", help="run a pinned Rasterion case and save replay evidence")
+    regression.add_argument("--case", choices=CASES, required=True)
+    regression.add_argument("--profile", choices=PROFILES, default="stress")
+    regression.add_argument("--seed", type=int, help="append repeatable randomized traffic after directed coverage")
+    regression.add_argument("--max-reduction-trials", type=int, default=6)
+    regression.add_argument("--artifacts", type=Path, default=Path("artifacts/rasterion"))
+
+    offline = subcommands.add_parser("replay", help="re-run a trusted pinned fixture from a saved stimulus")
+    offline.add_argument("--manifest", type=Path, required=True)
+    offline.add_argument("--artifacts", type=Path, help="directory for the replay report and waveform")
 
     subcommands.add_parser("models", help="list NVIDIA/Nemotron model IDs available to this account")
 
@@ -98,9 +110,17 @@ def _models() -> int:
 
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
-    if args.command == "verify":
+    if args.command in {"verify", "regress", "replay"}:
         try:
-            return _verify(args)
+            if args.command == "verify":
+                return _verify(args)
+            if args.command == "regress":
+                passed = regress(args.case, args.artifacts, args.profile, args.seed, args.max_reduction_trials)
+                print(f"fixture {'passed' if passed else 'failed'}; report: {(args.artifacts / 'report.md').resolve()}")
+                return 0 if passed else 1
+            reproduced, artifacts = replay(args.manifest, args.artifacts)
+            print(f"replay {'reproduced' if reproduced else 'disagreed with'} the fixture; report: {artifacts / 'report.json'}")
+            return 0 if reproduced else 1
         except (OSError, ValueError, RuntimeError) as error:
             print(str(error), file=sys.stderr)
             return 2

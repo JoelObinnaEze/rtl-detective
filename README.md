@@ -1,4 +1,4 @@
-# RTL Detective
+# RTL Investigator
 
 ### Proof-carrying SystemVerilog repair with NVIDIA Nemotron and Verilator
 
@@ -7,6 +7,20 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB.svg)](pyproject.toml)
 
 **[Live demo](https://rtl-detective.onrender.com)** · **[2:26 demo video](https://youtu.be/XPPq5EEomiE)** · **[Evaluation record](docs/EVALUATION.md)**
+
+## Reproduce a Rasterion arbiter regression
+
+The pinned Rasterion framebuffer arbiter passes the clean control. A test-only mutation changes the scanout watermark comparison from `<` to `<=`. At FIFO level 4, with scanout and renderer both ready to send, the clean arbiter accepts the renderer write. The mutation accepts the scanout read. The scoreboard identifies the first wrong acceptance and captures the resulting registered request in the transaction window and VCD.
+
+Run with Python 3.11+, the [locked dependencies](requirements.lock), and Verilator 5.050 with GNU Make and a C++ toolchain. The regression and both replays run offline.
+
+```sh
+python -m backend.cli regress --case rasterion-arbiter-watermark --artifacts artifacts/demo
+python -m backend.cli replay --manifest artifacts/demo/replay.json
+python -m backend.cli replay --manifest artifacts/demo/reduced-replay.json
+```
+
+Open `artifacts/demo/report.md` for the verdict and waveform links. `report.json` has the expected and observed transactions, and `test-mutation.diff` shows the injected change. The [Rasterion test plan](docs/RASTERION.md) covers the scoreboard, coverage bins, and additional regression cases. The repository, Python package, and CLI remain `rtl-detective`.
 
 ![RTL Detective workbench](docs/assets/rtl-detective-thumbnail.png)
 
@@ -24,7 +38,7 @@ The model is an **untrusted proposer**, not the authority. Every run ends with a
 - **Operational engineering:** FastAPI, server-sent events, a bounded run queue, cancellation, SQLite persistence, restart recovery, and portable proof bundles support both the web UI and CLI.
 - **Reproducible evaluation:** ten opaque benchmark cases, a 54-run FIFO parameter matrix, pinned dependencies, a digest-pinned Verilator image, and CI that builds and tests the judge container.
 
-## Measured results
+## Historical evaluation
 
 These are bounded results for the supported contracts, not a repair-rate benchmark or formal verification claim.
 
