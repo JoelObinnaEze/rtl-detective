@@ -40,7 +40,7 @@ python -m backend.cli replay --manifest artifacts/watermark/reduced-replay.json
 
 Move the whole evidence directory to move a replay. `replay` verifies the pinned source, versioned checker identity, and stimulus hash, then regenerates the bench and compares the observed result with the manifest. It writes a replay report and waveform under `replayed-*` and succeeds when the result matches. The reducer drops the suffix after the first failure and tries removing blocks of cycles, retaining reset edges and checking source handshakes for legality. Each legal proposal runs through Verilator. Its first mismatch must preserve the checker ID and exact expected and observed values. `--max-reduction-trials` sets the simulation budget. The full manifest remains available alongside the reduced one.
 
-The CI smoke runs the watermark regression and both replays with networking disabled. Its `rasterion-arbiter-evidence` artifact holds the manifest, source inputs, mutation diff, logs, JSON and Markdown reports, and VCDs.
+The CI smoke runs the watermark regression, full and reduced replays, [recorded FPGA comparison](BOARD.md), and recorded repair trials with networking disabled. Its `rasterion-arbiter-evidence` artifact holds the manifest, source inputs, mutation diff, logs, JSON and Markdown reports, and VCDs. Open `tang-replay/replay.json` for the comparison with fresh simulations. The GitHub runner needs no physical board or provider key.
 
 ## Measured watermark case
 

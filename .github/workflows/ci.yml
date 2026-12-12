@@ -24,6 +24,7 @@ jobs:
           "python -m backend.cli regress --case rasterion-arbiter-watermark --artifacts /app/artifacts/watermark &&
           python -m backend.cli replay --manifest /app/artifacts/watermark/replay.json &&
           python -m backend.cli replay --manifest /app/artifacts/watermark/reduced-replay.json &&
+          python -m backend.verification.board --replay benchmark/examples/tang-nano-20k --artifacts /app/artifacts/tang-replay &&
           python -m backend.held_out --mode recorded --artifacts /app/artifacts/repair-recorded"
       - name: Collect Rasterion reports and waveforms
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
@@ -34,6 +35,7 @@ jobs:
         with:
           name: rasterion-arbiter-evidence
           path: rasterion-ci-artifacts/
+          if-no-files-found: error
       - name: Test judge image
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: >-
