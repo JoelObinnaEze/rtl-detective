@@ -1,0 +1,51 @@
+{
+  "parameters": {
+    "watermark": 4,
+    "write_cap": 2
+  },
+  "schema_version": 1,
+  "source_sha256": "eb1e1a826aef311caa14575316a55fa215fc86dd1cb5ddd669c16529f8095ac3",
+  "stimulus": [
+    {
+      "data": 0,
+      "length": 0,
+      "level": 65535,
+      "ready": false,
+      "refresh": false,
+      "rst": true,
+      "scanout": null,
+      "write": null
+    },
+    {
+      "data": 12623,
+      "length": 1,
+      "level": 256,
+      "ready": false,
+      "refresh": false,
+      "rst": false,
+      "scanout": 1,
+      "write": 0
+    },
+    {
+      "data": 20144,
+      "length": 1,
+      "level": 8,
+      "ready": true,
+      "refresh": false,
+      "rst": false,
+      "scanout": 1,
+      "write": 0
+    },
+    {
+      "data": 0,
+      "length": 1,
+      "level": 65535,
+      "ready": true,
+      "refresh": false,
+      "rst": false,
+      "scanout": 1,
+      "write": 1
+    }
+  ],
+  "stimulus_sha256": "f34179af811bcbc702579e2263e58082ab399f278fc22ae89dd75dc1ca87ecc0"
+}

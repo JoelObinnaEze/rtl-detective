@@ -1,0 +1,116 @@
+{
+  "control_status": "passed",
+  "coverage": {
+    "fifo_words": 4,
+    "low_water_contention": 2,
+    "refresh_accepted": 2,
+    "refresh_contention": 1,
+    "stalled_cycles": 24,
+    "write_commits": 3
+  },
+  "first_mismatch": {
+    "boundary": "controller_read",
+    "cycle": 6,
+    "expected": [
+      50,
+      1,
+      0
+    ],
+    "observed": [
+      51,
+      1,
+      0
+    ]
+  },
+  "schema_version": 1,
+  "seed": 42,
+  "source_revision": "6c326ffa6f8ea3d423ebe5f2a2eacbd335ca2d58",
+  "visible_symptom": {
+    "boundary": "pixel_fifo_word",
+    "cycle": 10,
+    "expected": [
+      0,
+      2684461056
+    ],
+    "observed": [
+      0,
+      2684592130
+    ]
+  },
+  "window": [
+    {
+      "boundary": "prefetch_accepted",
+      "cycle": 4,
+      "expected": [
+        100,
+        1
+      ],
+      "observed": [
+        100,
+        1
+      ]
+    },
+    {
+      "boundary": "arbiter_output",
+      "cycle": 4,
+      "observed": [
+        2,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "boundary": "arbiter_output",
+      "cycle": 5,
+      "expected": [
+        0,
+        100,
+        1,
+        0
+      ],
+      "observed": [
+        0,
+        100,
+        1,
+        0
+      ]
+    },
+    {
+      "boundary": "controller_read",
+      "cycle": 6,
+      "expected": [
+        50,
+        1,
+        0
+      ],
+      "observed": [
+        51,
+        1,
+        0
+      ]
+    },
+    {
+      "boundary": "adapter_response",
+      "cycle": 10,
+      "expected": [
+        2684461056
+      ],
+      "observed": [
+        2684592130
+      ]
+    },
+    {
+      "boundary": "pixel_fifo_word",
+      "cycle": 10,
+      "expected": [
+        0,
+        2684461056
+      ],
+      "observed": [
+        0,
+        2684592130
+      ]
+    }
+  ]
+}

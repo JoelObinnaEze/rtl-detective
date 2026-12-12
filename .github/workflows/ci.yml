@@ -16,10 +16,33 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build judge image
+        id: build
         run: docker build --tag rtl-detective:ci .
+      - name: Run Rasterion regression and offline replays
+        run: >-
+          docker run --name rasterion-smoke --network none --entrypoint sh rtl-detective:ci -ec
+          "python -m backend.cli regress --case rasterion-arbiter-watermark --artifacts /app/artifacts/watermark &&
+          python -m backend.cli replay --manifest /app/artifacts/watermark/replay.json &&
+          python -m backend.cli replay --manifest /app/artifacts/watermark/reduced-replay.json &&
+          python -m backend.verification.board --replay benchmark/examples/tang-nano-20k --artifacts /app/artifacts/tang-replay &&
+          python -m backend.held_out --mode recorded --artifacts /app/artifacts/repair-recorded"
+      - name: Collect Rasterion reports and waveforms
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: docker cp rasterion-smoke:/app/artifacts ./rasterion-ci-artifacts
+      - name: Upload Rasterion evidence
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rasterion-arbiter-evidence
+          path: |
+            rasterion-ci-artifacts/
+            !rasterion-ci-artifacts/**/obj_dir/**
+          if-no-files-found: error
       - name: Test judge image
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: >-
           docker run --rm --entrypoint sh rtl-detective:ci -c
           "python -m pytest -q &&
           python -m compileall -q backend &&
-          python -m backend.cli verify --example case-005 --artifacts /tmp/judge"
+          python -m backend.cli verify --example case-005 --artifacts /tmp/judge &&
+          python -m backend.cli verify --example arbiter-case-003 --contract arbiter --requesters 3 --artifacts /tmp/judge"

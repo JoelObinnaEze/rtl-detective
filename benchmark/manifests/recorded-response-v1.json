@@ -1,0 +1,7 @@
+{
+  "schema_version": 1,
+  "case": "stall",
+  "provider": "recorded fixture",
+  "diagnosis": "The output slot may be overwritten while the receiver is stalled. Gate acceptance on slot availability.",
+  "candidate_snapshot": "rasterion-arbiter-clean"
+}

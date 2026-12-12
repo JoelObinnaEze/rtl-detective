@@ -1,0 +1,148 @@
+{
+  "after_reload": "0x00008896",
+  "before": "0x00008896",
+  "board": "Tang Nano 20K",
+  "captures": {
+    "clean": {
+      "build_tag": "b65e407e",
+      "captured_utc": "2026-12-12T20:27:31.714215+00:00",
+      "controller_reads": [
+        [
+          6,
+          50
+        ],
+        [
+          23,
+          52
+        ]
+      ],
+      "cycles": 38,
+      "differences": [],
+      "fifo_words": [
+        [
+          10,
+          "0xA001A000"
+        ],
+        [
+          11,
+          "0xA003A002"
+        ],
+        [
+          27,
+          "0xA005A004"
+        ],
+        [
+          30,
+          "0xA007A006"
+        ]
+      ],
+      "gowin": "V1.9.11.03 Education (81398)",
+      "image_sha256": "f85d8126109f81cf90cbce88e38e1464f9d0390cee29a507eb5f2926b4b26d5e",
+      "part": "GW2AR-LV18QN88C8/I7",
+      "source_hashes": {
+        "build.tcl": "c2c847515c2369df005571030fb799c173ebcc2b07cf71817dbc2c671a29f31a",
+        "framebuffer_arbiter.sv": "d98e498a8e506833b8c8b7b03ff3761a321556cc62a02573d3ef37dcc8b4a084",
+        "framebuffer_read_prefetch.sv": "5f530ccaffa6b077dc38022170c283b813104439e2ceff3e3343aa975dc11113",
+        "framebuffer_write_queue.sv": "589ea56dfc1c1d1b058b29a70b15be47e239fd49c9a827957386bc79f9dea015",
+        "sdram_pixel_adapter.sv": "088bb16b4620c4d4af14d4f21736ce2e8d88efeaad6e038ca0b98be9d36a567f",
+        "sync_fifo.sv": "c1dafbbd6cd47deb8fee3315ef77d714cff6a725b8cc351ea6783b2120f80f63",
+        "tang_read_path.cst": "ebd6dfdfebe4f8f0bac109bbb20445f1521758a47f915793bf993cc6ba133099",
+        "tang_read_path.sdc": "af8b740b6b44343fa3831c43041008727b8124a2da5132477acd282407211e7f",
+        "tang_read_path.sv": "28166ae38fb717989330cca449fa6fce6bda5225c89defe0e520674cc7b90a09"
+      },
+      "source_revision": "6c326ffa6f8ea3d423ebe5f2a2eacbd335ca2d58",
+      "timing": {
+        "clock_mhz": 27,
+        "hold_violations": 0,
+        "setup_violations": 0
+      },
+      "uart_sha256": "34f6cc7989a632a6bc8111f21756131a9cb74c75d93ecc5f2cd717cd5ac00343",
+      "user_code": "0x0000F59E",
+      "write_commits": [
+        18,
+        22,
+        36
+      ]
+    },
+    "fault": {
+      "build_tag": "8c9df268",
+      "captured_utc": "2026-12-12T20:27:37.794324+00:00",
+      "controller_reads": [
+        [
+          6,
+          51
+        ],
+        [
+          23,
+          53
+        ]
+      ],
+      "cycles": 38,
+      "differences": [],
+      "fifo_words": [
+        [
+          10,
+          "0xA003A002"
+        ],
+        [
+          11,
+          "0xA005A004"
+        ],
+        [
+          27,
+          "0xA007A006"
+        ],
+        [
+          30,
+          "0xA009A008"
+        ]
+      ],
+      "gowin": "V1.9.11.03 Education (81398)",
+      "image_sha256": "3cda5c03fbc62a74f18fffa067030c623a1323e43b453fd5a60b492e6b4e8b75",
+      "part": "GW2AR-LV18QN88C8/I7",
+      "source_hashes": {
+        "build.tcl": "c2c847515c2369df005571030fb799c173ebcc2b07cf71817dbc2c671a29f31a",
+        "framebuffer_arbiter.sv": "d98e498a8e506833b8c8b7b03ff3761a321556cc62a02573d3ef37dcc8b4a084",
+        "framebuffer_read_prefetch.sv": "5f530ccaffa6b077dc38022170c283b813104439e2ceff3e3343aa975dc11113",
+        "framebuffer_write_queue.sv": "589ea56dfc1c1d1b058b29a70b15be47e239fd49c9a827957386bc79f9dea015",
+        "sdram_pixel_adapter.sv": "b46a923eb105cd4c6650be2e5fa80b6c5c575de0e016cddebb0dfad3a57e32c9",
+        "sync_fifo.sv": "c1dafbbd6cd47deb8fee3315ef77d714cff6a725b8cc351ea6783b2120f80f63",
+        "tang_read_path.cst": "ebd6dfdfebe4f8f0bac109bbb20445f1521758a47f915793bf993cc6ba133099",
+        "tang_read_path.sdc": "af8b740b6b44343fa3831c43041008727b8124a2da5132477acd282407211e7f",
+        "tang_read_path.sv": "8257e7cdf2fa886b6964c1a81e049c8c4a04ae1b48b646f163e7a0fa308f9400"
+      },
+      "source_revision": "6c326ffa6f8ea3d423ebe5f2a2eacbd335ca2d58",
+      "timing": {
+        "clock_mhz": 27,
+        "hold_violations": 0,
+        "setup_violations": 0
+      },
+      "uart_sha256": "c3c5978a040e9c72a558454d4da192ae65ac32590ec23e39162d0d576e975245",
+      "user_code": "0x00000A58",
+      "write_commits": [
+        18,
+        22,
+        36
+      ]
+    }
+  },
+  "controller": "synthesized address-derived response model",
+  "device_id": "0x0000081B",
+  "matched": true,
+  "programming": "volatile SRAM",
+  "schema_version": 1,
+  "seed": 42,
+  "stimulus": {
+    "beat_delay0": 0,
+    "beat_delay1": 2,
+    "read_delay0": 3,
+    "read_delay1": 1,
+    "renderer_gap0": 0,
+    "renderer_gap1": 0,
+    "renderer_gap2": 0,
+    "write_delay0": 2,
+    "write_delay1": 1,
+    "write_delay2": 1
+  },
+  "uart": "115200 8N1"
+}

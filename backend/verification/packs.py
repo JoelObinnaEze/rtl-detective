@@ -3,7 +3,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from dataclasses import dataclass
 
-from . import arbiter, fifo
+from . import arbiter, fifo, rasterion
 
 
 @dataclass(frozen=True)
@@ -14,11 +14,12 @@ class ContractPack:
     limitation: str
     required_identifiers: tuple[str, ...]
     regression_transactions: Callable[[object], list[object]]
-    transaction_from_action: Callable[[object], object]
+    transaction_from_action: Callable[[object], object] | None
     parameter_summary: Callable[[object], str]
     render_testbench: Callable[[list[object], object], str]
     parse_observations: Callable[[str], list[object]]
     compare: Callable[[list[object], object, list[object]], list[object]]
+    check_observations: Callable[[list[object], list[object]], str | None] | None = None
 
 
 _PACKS = {
@@ -47,6 +48,20 @@ _PACKS = {
         render_testbench=arbiter.render_testbench,
         parse_observations=arbiter.parse_observations,
         compare=arbiter.compare,
+    ),
+    rasterion.CONTRACT_ID: ContractPack(
+        id=rasterion.CONTRACT_ID,
+        name="Rasterion framebuffer arbiter",
+        summary="Checks cycle-level source acceptance and registered memory requests.",
+        limitation="Trusted pinned Rasterion fixture only.",
+        required_identifiers=("framebuffer_arbiter",),
+        regression_transactions=rasterion.directed,
+        transaction_from_action=None,
+        parameter_summary=lambda params: f"watermark={params.watermark}, write_cap={params.write_cap}",
+        render_testbench=rasterion.render_testbench,
+        parse_observations=rasterion.parse_observations,
+        compare=rasterion.compare,
+        check_observations=rasterion.check_observations,
     ),
 }
 

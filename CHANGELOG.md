@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-12 — Rasterion verification
+
+- Added a clocked arbiter scoreboard, functional coverage, stimulus reduction and replay to isolate the first incorrect transaction.
+- Added a UVM comparison, formal properties and a solver counterexample that replays in Verilator.
+- Published two Tang Nano 20K captures alongside the read-path diagnosis so the comparison can run in CI without a board.
+- Documented the held-out detection results and the limits of the recorded repair exercise. The live comparison remains blocked by provider billing.
+- Reorganized the README around the measured results and moved the original repair workbench guide to [its own page](docs/WORKBENCH.md). CI archives omit intermediate compiler files to keep the evidence easy to download.
+
 ## [0.1.0] - 2026-10-15
 
 ### Added

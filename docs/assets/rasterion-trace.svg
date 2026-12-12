@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="260" viewBox="0 0 1000 260" role="img" aria-labelledby="title desc">
+  <title id="title">Rasterion read path on a Tang Nano 20K, seed 42</title>
+  <desc id="desc">Both runs request pixel 100. At cycle 6 the injected fault requests word 51 instead of 50. At cycle 10 the FIFO sees A003A002 instead of A001A000.</desc>
+  <rect width="1000" height="260" rx="14" fill="#101c2e"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#eaf2fb">
+    <text x="28" y="37" font-size="20" font-weight="bold">Rasterion  /  Read path</text>
+    <text x="970" y="37" text-anchor="end" font-size="16" fill="#b2c8de">Tang Nano 20K   ·   27 MHz   ·   Seed 42</text>
+    <path d="M28 55H972 M28 178H972" stroke="#30445e"/>
+    <path d="M311 85H476m-8 -6 8 6 -8 6 M590 85H765m-8 -6 8 6 -8 6" stroke="#6e8ba9" fill="none" stroke-width="2"/>
+    <g text-anchor="middle" font-size="16" font-weight="bold">
+      <text x="250" y="91" fill="#b2c8de">CYCLE 4</text>
+      <text x="533" y="91" fill="#ffbc78">CYCLE 6</text>
+      <text x="825" y="91" fill="#ffbc78">CYCLE 10</text>
+    </g>
+    <g text-anchor="middle" font-size="18" fill="#c1d4e8">
+      <text x="250" y="119">Pixel requested</text>
+      <text x="533" y="119">Controller word address</text>
+      <text x="825" y="119">First FIFO write</text>
+    </g>
+    <g font-size="18" font-weight="bold">
+      <text x="28" y="161" fill="#67e3c6">Clean</text>
+      <text x="28" y="216" fill="#ffbc78">Injected fault</text>
+    </g>
+    <g text-anchor="middle" font-family="Consolas, 'Liberation Mono', monospace" font-size="24" font-weight="bold">
+      <text x="250" y="162">100</text>
+      <text x="250" y="217">100</text>
+      <text x="533" y="162" fill="#67e3c6">50</text>
+      <text x="825" y="162" fill="#67e3c6">0xA001A000</text>
+      <rect x="491" y="188" width="84" height="40" rx="6" fill="#473229" stroke="#ffbc78"/>
+      <text x="533" y="217" fill="#ffbc78">51</text>
+      <text x="825" y="217" fill="#ffbc78">0xA003A002</text>
+    </g>
+  </g>
+</svg>
