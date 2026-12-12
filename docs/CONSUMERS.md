@@ -14,7 +14,7 @@ The saved seed controls controller acknowledgment delay, spacing between read be
 
 At cycle 4, the prefetcher's request for pixel address `100` was accepted. At cycle 5, the arbiter delivered the same request to the adapter. At cycle 6, the mutated adapter emitted SDRAM word address `51` instead of `50`. The controller model read its requested address and at cycle 10 the pixel FIFO got `0xA003A002` instead of `0xA001A000`. The regression completed both read bursts and all three writes. Both seeds identified the same earliest incorrect boundary and downstream symptom. The moved seed-42 bundle replayed the mismatch. [Seed-42 transaction window](../benchmark/examples/rasterion-subsystem-summary.json)
 
-The injected fault increments read addresses by one word. Rasterion's historical bring-up records an underflow LED on earlier scanout candidates and successful color bars on its later burst revision. The trace here demonstrates shifted RGB565 words in simulation. A matching board capture and exact historical stimulus are pending. [Rasterion bring-up record](https://github.com/JoelObinnaEze/rasterion/blob/6c326ffa6f8ea3d423ebe5f2a2eacbd335ca2d58/docs/bringup.md)
+The injected fault increments read addresses by one word. [Tang Nano 20K recordings](BOARD.md) matched all 38 cycles of both seed-42 simulations, including the shifted RGB565 words. The FPGA used a synthesized controller model. The [Rasterion bring-up record](https://github.com/JoelObinnaEze/rasterion/blob/6c326ffa6f8ea3d423ebe5f2a2eacbd335ca2d58/docs/bringup.md) describes an underflow LED on earlier scanout candidates and successful color bars on a later revision. The exact historical stimulus remains unavailable.
 
 ## LinkForge MMIO
 

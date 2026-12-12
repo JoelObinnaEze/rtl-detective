@@ -27,6 +27,7 @@ Open `artifacts/demo/report.md` for the verdict and waveform links. `report.json
 | Design verification | [Clocked scoreboard, bounded and unbounded checks, counterexample replay, and UVM](docs/FORMAL.md) |
 | Verification infrastructure | [Frozen detection corpus, paired repair methodology, and result schema](docs/HELD_OUT.md) |
 | Subsystem validation | [Rasterion's earliest bad SDRAM command and downstream RGB565 symptom, plus the LinkForge integration status](docs/CONSUMERS.md) |
+| FPGA validation | [Tang Nano 20K captures and offline replay](docs/BOARD.md) · Both images matched all 38 simulated cycles with a synthesized controller model. |
 
 ![RTL Detective workbench](docs/assets/rtl-detective-thumbnail.png)
 
@@ -169,7 +170,7 @@ docs/              evaluation evidence, deployment and demo material
 | Synchronous FIFO | `fifo`, `DATA_WIDTH`, `DEPTH`; synchronous active-high reset, registered `dout`, no fall-through, pre-edge acceptance, explicit non-power-of-two pointer wrapping |
 | Round-robin arbiter | `round_robin_arbiter`, `REQUESTERS=2..32`; registered one-hot-or-zero grant, saved rotating priority, wraparound selection, idle priority preservation |
 
-Other interfaces are rejected instead of being silently adapted. RTL Detective does not claim support for asynchronous FIFO, CDC, metastability, UVM, vendor IP flows, synthesis, place-and-route, timing closure, or board programming.
+The general repair API accepts only these two interfaces. The Rasterion UVM environment and Tang Nano 20K build target the pinned fixtures above. Asynchronous FIFOs, CDC, metastability and arbitrary vendor IP remain outside the repair API.
 
 ## API surface
 

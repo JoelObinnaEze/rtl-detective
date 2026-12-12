@@ -54,6 +54,6 @@ The release includes arbiter simulation and replay, [formal and UVM validation](
 |---|---|
 | Arbiter and replay | Clean stress and production profiles passed. Full and reduced watermark replays reproduced after relocation. The local no-key CI run collected its evidence and exercised both recorded repair arms. |
 | Independent verification | The properties proved, the covers were reached, and a candidate that passed directed simulation was rejected by a replayable formal witness. UVM reproduced the clean and injected outcomes. |
-| Rasterion subsystem | Seeds 7 and 42 located the first wrong SDRAM address and traced the shifted word to the pixel FIFO. A fresh matching FPGA capture remains pending. |
+| Rasterion subsystem | Seeds 7 and 42 located the first wrong SDRAM address and traced the shifted word to the pixel FIFO. [Tang Nano 20K captures](BOARD.md) matched both seed-42 simulations for all 38 cycles with a synthesized controller model. |
 | LinkForge consumer | The real private wrapper passed and the injected readback fault reproduced with the upstream mock backend. Actual dot8 RTL and its bit-exact export remain pending. |
 | Held-out evaluation | Measured detection and recorded repair paths are available. The live arm comparison is blocked by the provider account's HTTP 402 response. |
