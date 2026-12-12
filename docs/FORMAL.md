@@ -32,7 +32,18 @@ The clean DUT passed BMC, proved all four properties with ABC PDR, and reached a
 
 Each SMT witness state supplies the inputs before the next sampled edge. The translator keeps the initial reset and reads top-level inputs from the solver VCD through the state that enables `scanout_service` and fails its acceptance predicate. This discards the follow-on state and empty clock tick emitted by the solver. The replay checks source identity, stimulus hash, and source stability before driving those four cycles. `report.json` identifies both waveforms, the mutation diff, and the transaction window.
 
-The repository includes the [four replay inputs](../benchmark/examples/rasterion-formal-witness.json). They run offline through the same `--replay` entry point.
+The test candidate makes one exception to the write cap. The directed test never reaches that FIFO level.
+
+```diff
+-                         int'(consecutive_writes) >= MAX_CONSECUTIVE_WRITES);
++                         (int'(consecutive_writes) >= MAX_CONSECUTIVE_WRITES && read_fifo_level != 16'hffff));
+```
+
+Replay the [four solver inputs](../benchmark/examples/rasterion-formal-witness.json) with Verilator alone, or inspect the [recorded simulation waveform](../benchmark/examples/rasterion-formal-witness.vcd).
+
+```sh
+python -m backend.verification.formal --replay benchmark/examples/rasterion-formal-witness.json --artifacts artifacts/formal-witness
+```
 
 ## UVM replay
 
