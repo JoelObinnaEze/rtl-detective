@@ -5,7 +5,7 @@
 
 **SystemVerilog verification and FPGA debugging with Python, Verilator, UVM and formal methods.** RTL Investigator finds the first incorrect transaction, reduces the failing input and replays it against a proposed fix.
 
-[Run the example](#run-the-arbiter-example) · [Read the test plan](docs/RASTERION.md) · [Inspect the FPGA captures](docs/BOARD.md) · [Watch the repair demo (2:26)](https://youtu.be/XPPq5EEomiE)
+[Explore the FPGA traces](https://rtl-detective.onrender.com/) · [Run verification](https://rtl-detective.onrender.com/#verify) · [Run locally](#run-the-arbiter-example) · [Test plan](docs/RASTERION.md) · [Original repair demo (2:26)](https://youtu.be/XPPq5EEomiE)
 
 ## Rasterion · Where did the wrong pixels come from?
 
@@ -15,7 +15,9 @@ In a framebuffer read, the first pair of pixels was shifted by two positions. Th
 
 This was a deliberate fault in a test copy of [Rasterion](https://github.com/JoelObinnaEze/rasterion). Both Tang Nano 20K recordings matched their respective Verilator simulations across **38 sampled cycles each**. The FPGA used a synthesized controller model. The experiment ends at the FIFO write interface and leaves physical SDRAM and display behavior untested.
 
-[Transaction log](benchmark/examples/rasterion-subsystem-summary.json) · [Board report](benchmark/examples/tang-nano-20k/report.json) · [RTL harness](benchmark/board/tang_read_path.sv)
+Open the [trace explorer](https://rtl-detective.onrender.com/) at cycle 6. Select **Next difference** to jump to the shifted pixels at cycle 10. Filter the inspector to compare only the changed signals, or export both captures as CSV. The free service may take a minute to wake up.
+
+[Transaction log](benchmark/examples/rasterion-subsystem-summary.json) · [Board report](benchmark/examples/tang-nano-20k/report.json) · [Capture method](docs/BOARD.md) · [RTL harness](benchmark/board/tang_read_path.sv)
 
 ## Verification results
 

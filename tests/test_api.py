@@ -74,6 +74,19 @@ def test_run_api_contract_and_security_headers(tmp_path: Path) -> None:
     assert client.get("/api/examples").json()[0]["id"] == "case-005"
 
 
+def test_capture_endpoint_returns_paired_signals_without_a_simulation(tmp_path: Path) -> None:
+    manager = StubManager(tmp_path)
+    response = TestClient(create_app(manager)).get("/api/captures/rasterion")
+    data = response.json()
+    assert data["cycles"] == 38 and data["seed"] == 42
+    assert data["clean"]["controller_address"][6] == 50
+    assert data["fault"]["controller_address"][6] == 51
+    assert data["fault"]["fifo_write_data"][10] == 0xA003A002
+    assert all(len(series) == 38 for mode in ("clean", "fault") for series in data[mode].values())
+    assert manager.submitted == []
+    assert len(response.content) < 8192
+
+
 def test_health_reports_provider_readiness_without_exposing_the_key(tmp_path: Path) -> None:
     artifact = tmp_path / "report.json"
     artifact.write_text("{}", encoding="utf-8")

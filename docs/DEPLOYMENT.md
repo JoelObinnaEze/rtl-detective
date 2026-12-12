@@ -1,4 +1,4 @@
-# Judge Deployment Runbook
+# Render deployment
 
 The judge build uses the included `Dockerfile` and `render.yaml` on Render's free web-service tier. It matches the application's one-worker SQLite architecture and keeps hosting separate from the Nebius inference budget. The manual Linux VM path below remains the rollback option.
 
@@ -7,7 +7,20 @@ The judge build uses the included `Dockerfile` and `render.yaml` on Render's fre
 1. Publish the repository and create a Render Blueprint from its public GitHub URL.
 2. Keep the Blueprint's `free` plan and enter `NEBIUS_API_KEY` only in Render's secret prompt.
 3. Wait for `/api/health` to pass, then open the assigned `onrender.com` URL.
-4. Run `case-005` first for a no-inference smoke test. Run `case-001` only when recording or validating the live model path.
+4. Open the trace explorer and check the transition from cycle 6 to 10. In **Run verification**, leave AI repair unchecked. Run `case-005` for a pass and `case-001` for a mismatch. Opt into repair separately when validating the live model path.
+
+### Memory and CPU budget
+
+The trace viewer reads a small, fixed JSON response from `/api/captures/rasterion`. The server decodes two checked UART files. The browser draws the waveform, compares signals and exports CSV without starting any simulation. The verification tab requests the health and example lists only when opened.
+
+Docker builds and validates the ten default Verilator executables once, serially. The image retains the executables in `/opt/rtl-examples`. The worker only uses an executable when the RTL, generated testbench and Verilator version match its digest. It runs each simulation anew and compares fresh observations. A different testbench, custom parameters or a changed candidate can require runtime compilation. Keep one worker and one queued or active run on the free tier. Uploaded RTL still requires the isolated Docker worker.
+
+For a constrained local smoke test, build the image and run the command below. Exercise both contracts, then inspect `docker exec rtl-budget cat /sys/fs/cgroup/memory.peak` and `memory.events` on a cgroup v2 Docker host. These measurements cover the local container. Render workloads and custom compilations can differ.
+
+```sh
+docker build -t rtl-investigator .
+docker run --rm --name rtl-budget --memory=512m --memory-swap=512m --cpus=0.1 -e MAX_PENDING_RUNS=1 -e SIMULATION_TIMEOUT_SECONDS=120 -p 127.0.0.1:10000:10000 rtl-investigator
+```
 
 The container includes Verilator 5.050, binds FastAPI to Render's `PORT`, and allows one queued/active run. Render's free filesystem is ephemeral and can cold-start after 15 idle minutes, so proof bundles should be downloaded before a restart. Because the hosted container has no Docker socket, the trusted bundled examples run locally while pasted RTL stays disabled; that preserves the isolation boundary instead of executing public uploads in the web-service process.
 
@@ -59,7 +72,7 @@ For Nginx, define `limit_req_zone $binary_remote_addr zone=rtl_runs:10m rate=2r/
 
 1. `GET https://<PUBLIC_HOST>/api/health` returns `status: ok`, `repairReady: true`, `configured: true`, the configured queue bound (`1` on Render), and `nvidia/nemotron-3-super-120b-a12b`. It must never return the API key.
 2. Run `case-005`; it should pass the baseline without an AI call.
-3. Run `case-001` once; it should show the Nebius/NVIDIA provider proof and either a verified candidate or honest unresolved evidence.
+3. Run `case-001` without repair. At cycle 7 the expected count is 2 and the observed count is 1. For provider tests, check the repair option explicitly. A configured key alone cannot confirm billing or model access.
 4. Download `report.md`, `report.json`, and `artifact-bundle.zip` from the completed run.
 5. Check the mobile layout at 320 px and desktop layout at 1440 px, browser console, SSE progress, and HTTPS certificate.
 6. Confirm the Docker worker has no network, a read-only root filesystem, dropped capabilities, a non-root UID, and the configured resource limits.

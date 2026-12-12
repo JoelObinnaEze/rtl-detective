@@ -13,6 +13,15 @@ from .packs import get_contract_pack
 from .rasterion import Parameters as RasterionParameters
 
 VERILATOR_IMAGE = "verilator/verilator:v5.050"
+EXAMPLE_BINARIES = Path("/opt/rtl-examples")
+
+
+def example_key(workspace: Path, version: str) -> str:
+    """Bind a built simulator to the exact RTL, generated stimulus and Verilator version."""
+    key = sha256(version.encode())
+    for file in ("dut.sv", "tb.sv"):
+        key.update(sha256((workspace / file).read_bytes()).digest())
+    return key.hexdigest()
 
 
 @dataclass(frozen=True)
@@ -124,18 +133,23 @@ def run_local_simulation(
         "-o",
         "sim",
     ]
-    try:
-        compiled = _verilator(compile_command, workspace, timeout_seconds)
-    except subprocess.TimeoutExpired as error:
-        return SimulationOutcome("simulation_timeout", parameters, [], [], error.stdout or "", error.stderr or "", version, None)
-    except FileNotFoundError as error:
-        return SimulationOutcome("infrastructure_failure", parameters, [], [], "", str(error), version, None)
-    if compiled.returncode != 0:
-        return SimulationOutcome(
-            "compile_failure", parameters, [], [], compiled.stdout, compiled.stderr, version, None
-        )
-
-    executable = "./obj_dir/sim.exe" if os.name == "nt" else "./obj_dir/sim"
+    prebuilt = EXAMPLE_BINARIES / example_key(workspace, version)
+    if os.name == "posix" and prebuilt.is_file():
+        executable = str(prebuilt)
+        compiler_log = "Using the matching Verilator executable built with this image.\n"
+    else:
+        try:
+            compiled = _verilator(compile_command, workspace, timeout_seconds)
+        except subprocess.TimeoutExpired as error:
+            return SimulationOutcome("simulation_timeout", parameters, [], [], error.stdout or "", error.stderr or "", version, None)
+        except FileNotFoundError as error:
+            return SimulationOutcome("infrastructure_failure", parameters, [], [], "", str(error), version, None)
+        if compiled.returncode != 0:
+            return SimulationOutcome(
+                "compile_failure", parameters, [], [], compiled.stdout, compiled.stderr, version, None
+            )
+        executable = "./obj_dir/sim.exe" if os.name == "nt" else "./obj_dir/sim"
+        compiler_log = compiled.stderr
     try:
         simulated = _verilator([executable], workspace, timeout_seconds)
     except subprocess.TimeoutExpired as error:
@@ -159,7 +173,7 @@ def run_local_simulation(
     if incomplete:
         return SimulationOutcome(
             "checker_inconclusive", parameters, [], observations, simulated.stdout,
-            f"{compiled.stderr}{simulated.stderr}\n{incomplete}", version, trace if trace.exists() else None,
+            f"{compiler_log}{simulated.stderr}\n{incomplete}", version, trace if trace.exists() else None,
         )
     failures = pack.compare(transactions, parameters, observations)
     return SimulationOutcome(
@@ -168,7 +182,7 @@ def run_local_simulation(
         failures,
         observations,
         simulated.stdout,
-        compiled.stderr + simulated.stderr,
+        compiler_log + simulated.stderr,
         version,
         trace if trace.exists() else None,
     )

@@ -144,10 +144,12 @@ class RepairWorkflow:
         simulation_runner: Callable[
             [Path, list[object], SimulationParameters, Path, int], SimulationOutcome
         ] = run_local_simulation,
+        verify_only: bool = False,
     ) -> None:
         if not 1 <= max_patch_attempts <= 3:
             raise ValueError("max_patch_attempts must be between 1 and 3")
         self.provider = provider
+        self.verify_only = verify_only
         self.max_patch_attempts = max_patch_attempts
         self.simulation_timeout_seconds = simulation_timeout_seconds
         self.on_event = on_event
@@ -206,6 +208,11 @@ class RepairWorkflow:
             return self._finish(
                 "infrastructure_error", baseline.status, source_hash, parameters, baseline, [], events, locked_before, None
             )
+
+        if self.verify_only:
+            emit("unresolved", "Mismatch found. Verification only, no repair requested.")
+            return self._finish("unresolved", "functional_mismatch", source_hash, parameters, baseline,
+                                [], events, locked_before, None)
 
         attempts: list[AttemptReport] = []
         feedback = ""
@@ -493,7 +500,7 @@ class RepairWorkflow:
                 get_contract_pack(parameters.contract_id).limitation,
             ],
             schema_version=1,
-            run_limits=RunLimits(self.max_patch_attempts, self.simulation_timeout_seconds),
+            run_limits=RunLimits(0 if self.verify_only else self.max_patch_attempts, self.simulation_timeout_seconds),
             claim=claim,
             integrity=integrity,
             baseline_summary=summarize_outcome(

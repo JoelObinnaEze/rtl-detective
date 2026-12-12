@@ -1,42 +1,92 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Evidence-first verification and bounded repair for canonical SystemVerilog blocks.">
-    <title>RTL Detective</title>
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-    <link rel="stylesheet" href="/styles.css">
-    <script src="/app.js" defer></script>
-  </head>
-  <body>
-    <a class="skip-link" href="#workspace">Skip to workspace</a>
-    <header class="topbar">
-      <a class="brand" href="/" aria-label="RTL Detective home">
-        <span class="brand-mark" aria-hidden="true">RD</span>
-        <span class="brand-copy">
-          <strong>RTL Detective</strong>
-          <small>Proof-carrying RTL repair</small>
-        </span>
-      </a>
-      <div class="mode"><span class="pulse" aria-hidden="true"></span><span>Nebius Token Factory × NVIDIA Nemotron</span></div>
-    </header>
-
-    <main class="shell">
-      <aside class="setup" aria-labelledby="setup-title">
-        <div class="setup-intro">
-          <p class="eyebrow"><span>01</span> Verification setup</p>
-          <h1 id="setup-title">Find the failing cycle.</h1>
-          <p class="lede">Select an executable hardware contract, inspect cycle-level evidence, and evaluate a bounded repair.</p>
-          <div class="capability-strip" aria-label="Workflow capabilities">
-            <span>Simulate</span><span>Diagnose</span><span>Repair</span>
-          </div>
-          <p id="runtime-status" class="runtime-status checking" role="status" aria-live="polite">Checking repair readiness…</p>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare two FPGA captures cycle by cycle, then run FIFO and arbiter tests with Verilator.">
+  <title>RTL Investigator · Trace explorer</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+  <script src="/trace.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#workspace">Skip to workspace</a>
+  <header class="topbar">
+    <div class="wrap nav">
+      <a class="brand" href="/"><img src="/favicon.svg" alt="" width="34" height="34">RTL Investigator</a>
+      <nav aria-label="Workspace">
+        <a id="explore-link" href="#trace" aria-current="page"><svg viewBox="0 0 24 24"><path d="M2 12h5V5h5v14h5v-7h5"/></svg>Trace explorer</a>
+        <a id="verify-link" href="#verify"><svg viewBox="0 0 24 24"><path d="m6 4 13 8-13 8Z"/></svg>Run verification</a>
+      </nav>
+      <a class="github" href="https://github.com/JoelObinnaEze/rtl-detective" target="_blank" rel="noopener">GitHub <svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></a>
+    </div>
+  </header>
+  <main id="workspace" class="wrap">
+    <section id="trace-view" aria-labelledby="trace-title">
+      <div class="heading">
+        <div>
+          <div class="eyebrow">Rasterion <span>/</span> FPGA capture</div>
+          <h1 id="trace-title">Framebuffer read path</h1>
+          <p class="metadata">Tang Nano 20K <b>·</b> 27 MHz <b>·</b> Seed 42 <b>·</b> 38 cycles</p>
         </div>
-
+        <button type="button" id="export" disabled><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Export CSV</button>
+      </div>
+      <p id="trace-state" role="status">Opening the recorded traces…</p>
+      <button type="button" id="retry" hidden>Retry capture</button>
+      <div id="viewer" hidden>
+        <div class="scope">
+          <div class="scope-head">
+            <h2><svg viewBox="0 0 24 24"><path d="M2 12h5V5h5v14h5v-7h5"/></svg>Waveforms</h2>
+            <div class="legend"><span>Clean</span><span>Injected fault</span></div>
+            <div class="zoom">
+              <button id="out" aria-label="Zoom out" title="Zoom out">−</button>
+              <button id="fit" title="Show the entire capture">Fit</button>
+              <button id="in" aria-label="Zoom in" title="Zoom in">+</button>
+            </div>
+          </div>
+          <canvas id="wave" aria-label="Captured waveforms. Select a cycle below to inspect exact values."></canvas>
+          <div class="controls">
+            <button id="back" title="Previous cycle" aria-label="Previous cycle"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+            <button id="play" aria-label="Play" title="Play"><svg viewBox="0 0 24 24"><path id="play-icon" d="m6 4 13 8-13 8Z"/></svg></button>
+            <button id="next" title="Next cycle" aria-label="Next cycle"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+            <output id="position" for="scrub"></output>
+            <input id="scrub" type="range" min="0" max="37" value="6" aria-label="Selected cycle">
+            <button id="mismatch"><svg viewBox="0 0 24 24"><path d="m5 5 9 7-9 7ZM19 5v14"/></svg>Next difference</button>
+          </div>
+        </div>
+        <div class="diagnosis"><strong id="event-title"></strong><p id="insight" aria-live="polite"></p></div>
+        <div class="below">
+          <section class="card inspector">
+            <div class="card-title"><h2>Signal inspector</h2><span id="selected"></span>
+              <label class="check"><input type="checkbox" id="diff-only">Differences only</label>
+            </div>
+            <div class="table-scroll">
+              <table><thead><tr><th>Signal</th><th>Clean</th><th>Injected fault</th></tr></thead><tbody id="values"></tbody></table>
+            </div>
+            <button id="expand" type="button" aria-expanded="false">Show all signals</button>
+          </section>
+          <section class="card findings">
+            <div class="card-title"><h2>Trace events</h2><span>Seed 42</span></div>
+            <div id="events"></div>
+          </section>
+        </div>
+        <p class="note">These are recorded FPGA signals from a test with a synthesized memory controller. <a href="https://github.com/JoelObinnaEze/rtl-detective/blob/main/docs/BOARD.md" target="_blank" rel="noopener">Capture details ↗</a></p>
+      </div>
+    </section>
+    <section id="verify-view" hidden>
+      <div class="heading">
+        <div><div class="eyebrow">Verilator <span>/</span> Live simulation</div>
+          <h1>Run verification</h1>
+          <p class="metadata">Check a SystemVerilog design against directed and seeded tests.</p>
+        </div>
+        <p id="runtime-status" role="status" aria-live="polite">Checking simulator…</p>
+      </div>
+      <div class="live">
+      <aside class="setup card" aria-label="Verification setup">
         <form id="run-form">
           <fieldset>
-            <legend><span>02</span> RTL source</legend>
+            <legend><span>01</span> RTL source</legend>
             <label for="contract">Contract pack</label>
             <select id="contract" name="contractId" required>
               <option value="fifo">Synchronous FIFO</option>
@@ -46,9 +96,9 @@
             <select id="example" name="exampleId" required>
               <option value="">Loading examples…</option>
             </select>
-            <label class="source-toggle">
+            <label class="check" id="paste-option" hidden>
               <input id="use-source" type="checkbox">
-              Use pasted RTL instead
+              Paste SystemVerilog
             </label>
             <div id="source-field" hidden>
               <label for="source">SystemVerilog source</label>
@@ -58,7 +108,7 @@
           </fieldset>
 
           <fieldset>
-            <legend><span>03</span> Parameters</legend>
+            <legend><span>02</span> Parameters</legend>
             <div id="fifo-parameters" class="parameter-grid">
               <label for="data-width">Data width
                 <input id="data-width" type="number" min="1" max="64" value="8" required>
@@ -72,6 +122,7 @@
                 <input id="requesters" type="number" min="2" max="32" value="4" required disabled>
               </label>
             </div>
+            <p class="hint" id="compile-note">Default examples are precompiled. Custom settings require a slower build.</p>
           </fieldset>
 
           <details class="contract" aria-live="polite">
@@ -84,7 +135,9 @@
             </ul>
           </details>
 
-          <button id="start" class="primary" type="submit">
+          <label class="check"><input type="checkbox" id="repair" disabled>Request an AI repair on failure</label>
+          <p id="repair-info" class="hint">Verification only by default. Repair uses Nebius Token Factory × NVIDIA Nemotron.</p>
+          <button disabled id="start" class="primary" type="submit">
             <span class="button-label">Start verification</span>
             <span class="button-glyph" aria-hidden="true">↗</span>
           </button>
@@ -92,11 +145,11 @@
         </form>
       </aside>
 
-      <section id="workspace" class="workspace" aria-labelledby="run-title">
+      <section id="run-panel" class="workspace" aria-labelledby="run-title">
         <div class="workspace-head">
           <div>
             <p class="eyebrow">Current run</p>
-            <h2 id="run-title">Ready for evidence</h2>
+            <h2 id="run-title">Simulation output</h2>
           </div>
           <div class="run-actions">
             <span id="status" class="status idle">IDLE</span>
@@ -106,22 +159,33 @@
         </div>
 
         <div id="empty-state" class="empty-state">
-          <p class="eyebrow empty-kicker"><span>Signal path</span> Ready for input</p>
+          <p class="eyebrow empty-kicker"><span>Signal path</span> </p>
           <div class="pipeline" aria-label="Verification pipeline">
             <div class="pipeline-step"><span>01</span><strong>RTL DUT</strong><small id="pipeline-contract">Synchronous FIFO</small></div>
             <div class="pipeline-step"><span>02</span><strong>Verilator</strong><small>Compile + trace</small></div>
             <div class="pipeline-step"><span>03</span><strong>Oracle</strong><small>Cycle compare</small></div>
             <div class="pipeline-step"><span>04</span><strong>Evidence</strong><small>Report + patch</small></div>
           </div>
-          <p class="empty-copy">Choose a bundled case or paste compatible RTL. The runner will preserve the first mismatch and only accept a repair that passes the locked regression suite.</p>
+          <p class="empty-copy">Start a simulation to see the first mismatched signal, a run timeline and downloadable waveforms. The default run uses no AI requests.</p>
           <dl>
             <div><dt>Engine</dt><dd>Verilator 5.050</dd></div>
             <div><dt>Trace</dt><dd>Cycle data + VCD</dd></div>
-            <div><dt>Repair budget</dt><dd>≤ 1 candidate by default</dd></div>
+            <div><dt>Repair budget</dt><dd>Optional</dd></div>
           </dl>
         </div>
 
         <div id="results" hidden>
+          <section id="evidence-panel" class="panel" aria-labelledby="evidence-title" hidden>
+            <div class="panel-heading"><h3 id="evidence-title">First mismatch</h3></div>
+            <p id="stimulus" class="hint"></p>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Cycle</th><th>Signal</th><th>Expected</th><th>Observed</th></tr></thead>
+                <tbody id="evidence-body"></tbody>
+              </table>
+            </div>
+          </section>
+
           <section id="proof-panel" class="panel proof-panel" aria-labelledby="proof-title" hidden>
             <div class="panel-heading">
               <div>
@@ -141,16 +205,6 @@
             <ol id="timeline" class="timeline" aria-live="polite"></ol>
           </section>
 
-          <section id="evidence-panel" class="panel" aria-labelledby="evidence-title" hidden>
-            <div class="panel-heading"><h3 id="evidence-title">First mismatch</h3></div>
-            <div class="table-scroll">
-              <table>
-                <thead><tr><th>Cycle</th><th>Signal</th><th>Expected</th><th>Observed</th></tr></thead>
-                <tbody id="evidence-body"></tbody>
-              </table>
-            </div>
-          </section>
-
           <section id="patch-panel" class="panel" aria-labelledby="patch-title" hidden>
             <div class="panel-heading"><h3 id="patch-title">Candidate diff</h3></div>
             <pre id="patch"></pre>
@@ -162,9 +216,9 @@
           </section>
         </div>
       </section>
-    </main>
-
-    <footer><span>RTL Detective · local evidence workspace</span><span>Simulation covers listed tests only. No formal-correctness claim is made.</span></footer>
-  </body>
+      </div>
+      <p class="note">Download evidence before the service restarts. Simulation covers listed tests only. No formal-correctness claim is made.</p>
+    </section>
+  </main>
+</body>
 </html>
-
