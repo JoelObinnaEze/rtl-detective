@@ -23,7 +23,8 @@ jobs:
           docker run --name rasterion-smoke --network none --entrypoint sh rtl-detective:ci -ec
           "python -m backend.cli regress --case rasterion-arbiter-watermark --artifacts /app/artifacts/watermark &&
           python -m backend.cli replay --manifest /app/artifacts/watermark/replay.json &&
-          python -m backend.cli replay --manifest /app/artifacts/watermark/reduced-replay.json"
+          python -m backend.cli replay --manifest /app/artifacts/watermark/reduced-replay.json &&
+          python -m backend.held_out --mode recorded --artifacts /app/artifacts/repair-recorded"
       - name: Collect Rasterion reports and waveforms
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: docker cp rasterion-smoke:/app/artifacts ./rasterion-ci-artifacts

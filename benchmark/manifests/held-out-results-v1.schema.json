@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RTL Investigator held-out benchmark result",
+  "type": "object",
+  "required": ["schema_version", "manifest_sha256", "mode", "repeat_count", "limits", "source_revision", "formal_tools", "summary", "records"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "manifest_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "mode": {"enum": ["detection", "recorded", "live"]},
+    "repeat_count": {"type": "integer", "minimum": 1, "maximum": 3},
+    "limits": {"type": "object", "required": ["evidence_budget_bytes_per_arm", "attempts_per_trial", "max_output_tokens"]},
+    "source_revision": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "formal_tools": {"type": "object", "required": ["sby", "yosys", "z3"], "additionalProperties": {"type": ["string", "null"]}},
+    "summary": {
+      "type": "object",
+      "required": ["detection", "repair", "reduction"],
+      "properties": {
+        "detection": {"type": "object", "required": ["directed", "seeded", "formal"], "additionalProperties": {"$ref": "#/$defs/detectionCounts"}},
+        "repair": {"type": "object", "required": ["raw_logs", "structured_replay"], "additionalProperties": {"$ref": "#/$defs/repairCounts"}},
+        "reduction": {"type": "object", "required": ["attempted_cases", "reproduced", "original_cycles", "reduced_cycles", "retained_ratio", "elapsed_seconds"]}
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "family", "split", "kind", "first_arm", "checker", "source_sha256", "detection", "repairs"],
+        "properties": {
+          "split": {"const": "evaluation"},
+          "kind": {"enum": ["clean", "injected"]},
+          "first_arm": {"enum": ["directed", "seeded", "formal", null]},
+          "source_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "detection": {"type": "object", "required": ["directed", "seeded"], "additionalProperties": {"type": "object", "required": ["status", "stage"]}},
+          "repairs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["repeat", "arm", "model_calls", "provider_latency_ms", "usage", "screening", "adjudication", "locked_assets_unchanged", "candidate_passed_independent_tests", "elapsed_seconds", "measured_inference_cost"],
+              "properties": {"arm": {"enum": ["raw_logs", "structured_replay"]}, "elapsed_seconds": {"type": "number", "minimum": 0}}
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "detectionCounts": {"type": "object", "required": ["detected", "known_buggy", "false_alarms", "clean", "inconclusive"]},
+    "repairCounts": {"type": "object", "required": ["attempted_trials", "screening_accepted", "independently_accepted", "false_accepts", "screening_accepted_with_completed_adjudication", "inconclusive_adjudications", "provider_failures", "model_calls", "reported_tokens", "end_to_end_seconds"]}
+  }
+}

@@ -22,6 +22,12 @@ python -m backend.cli replay --manifest artifacts/demo/reduced-replay.json
 
 Open `artifacts/demo/report.md` for the verdict and waveform links. `report.json` has the expected and observed transactions, and `test-mutation.diff` shows the injected change. The [Rasterion test plan](docs/RASTERION.md) covers the scoreboard, coverage bins, and additional regression cases. The repository, Python package, and CLI remain `rtl-detective`.
 
+| Review area | Reproducible evidence |
+|---|---|
+| Design verification | [Clocked scoreboard, bounded and unbounded checks, counterexample replay, and UVM](docs/FORMAL.md) |
+| Verification infrastructure | [Frozen detection corpus, paired repair methodology, and result schema](docs/HELD_OUT.md) |
+| Subsystem validation | [Rasterion's earliest bad SDRAM command and downstream RGB565 symptom, plus the LinkForge integration status](docs/CONSUMERS.md) |
+
 ![RTL Detective workbench](docs/assets/rtl-detective-thumbnail.png)
 
 RTL Detective is an evidence-first agent for debugging canonical, single-clock SystemVerilog blocks. NVIDIA Nemotron investigates a cycle-level failure and proposes a repair; a deterministic host then decides whether that repair is credible by rebuilding the design, replaying the failure, running a locked regression, and checking that the verification assets did not change.

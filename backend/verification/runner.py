@@ -257,7 +257,7 @@ def _docker_script(workspace: Path, script: str, timeout_seconds: int) -> subpro
 def run_container_simulation(
     source: Path,
     transactions: list[object],
-    parameters: SimulationParameters,
+    parameters: ContractParameters,
     workspace: Path,
     timeout_seconds: int = 20,
 ) -> SimulationOutcome:
@@ -326,7 +326,14 @@ def run_container_simulation(
             version,
             trace if trace.exists() else None,
         )
-    failures = _compare(transactions, parameters, observations)
+    pack = get_contract_pack(parameters.contract_id)
+    incomplete = pack.check_observations(transactions, observations) if pack.check_observations else None
+    if incomplete:
+        return SimulationOutcome(
+            "checker_inconclusive", parameters, [], observations, simulated.stdout,
+            f"{compiled.stderr}{simulated.stderr}\n{incomplete}", version, trace if trace.exists() else None,
+        )
+    failures = pack.compare(transactions, parameters, observations)
     return SimulationOutcome(
         "functional_mismatch" if failures else "passed",
         parameters,

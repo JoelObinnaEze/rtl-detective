@@ -48,4 +48,4 @@ On Verilator 5.050, the clean stress run hit all 13 required bins. The checker s
 
 ## Release status
 
-The first release scope is arbiter simulation and replay. Formal verification, UVM validation, subsystem diagnosis, a real second consumer, and the held-out detection and repair benchmark are pending. The [original evaluation](EVALUATION.md) records 10 expected outcomes, 54 FIFO seed/configuration runs, and one live repair for the original contracts.
+The release includes arbiter simulation and replay, [formal and UVM validation](FORMAL.md), [the subsystem diagnosis and consumer integration status](CONSUMERS.md), and [the held-out detection and repair benchmark](HELD_OUT.md). The [original evaluation](EVALUATION.md) records 10 expected outcomes, 54 FIFO seed/configuration runs, and one live repair for the original contracts.
