@@ -49,3 +49,11 @@ On Verilator 5.050, the clean stress run hit all 13 required bins. The checker s
 ## Release status
 
 The release includes arbiter simulation and replay, [formal and UVM validation](FORMAL.md), [the subsystem diagnosis and consumer integration status](CONSUMERS.md), and [the held-out detection and repair benchmark](HELD_OUT.md). The [original evaluation](EVALUATION.md) records 10 expected outcomes, 54 FIFO seed/configuration runs, and one live repair for the original contracts.
+
+| Gate | Result |
+|---|---|
+| Arbiter and replay | Clean stress and production profiles passed. Full and reduced watermark replays reproduced after relocation. The local no-key CI run collected its evidence and exercised both recorded repair arms. |
+| Independent verification | The properties proved, the covers were reached, and a candidate that passed directed simulation was rejected by a replayable formal witness. UVM reproduced the clean and injected outcomes. |
+| Rasterion subsystem | Seeds 7 and 42 located the first wrong SDRAM address and traced the shifted word to the pixel FIFO. A fresh matching FPGA capture remains pending. |
+| LinkForge consumer | The real private wrapper passed and the injected readback fault reproduced with the upstream mock backend. Actual dot8 RTL and its bit-exact export remain pending. |
+| Held-out evaluation | Measured detection and recorded repair paths are available. The live arm comparison is blocked by the provider account's HTTP 402 response. |

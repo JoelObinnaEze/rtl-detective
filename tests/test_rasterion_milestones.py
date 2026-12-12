@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from backend.held_out import MANIFEST, PARAMS, bounded_text, corpus_source, random_traffic
+from backend.held_out import MANIFEST, PARAMS, bounded_text, complete_provider_pairs, corpus_source, random_traffic
 from backend.verification import consumer, formal, subsystem, uvm
 from backend.verification.hdl import HdlRun
 from backend.verification.rasterion import reference_trace
@@ -51,6 +51,14 @@ def test_evidence_budget_does_not_split_a_multibyte_character():
     text, stats = bounded_text("éé", 3)
     assert text == "é"
     assert stats == {"available_bytes": 4, "provided_bytes": 2, "truncated": True}
+
+
+def test_blocked_or_unpaired_provider_replies_do_not_form_a_live_comparison():
+    raw = {"repeat": 1, "arm": "raw_logs", "model_calls": 1, "model": "test"}
+    structured = {**raw, "arm": "structured_replay"}
+    assert complete_provider_pairs([{"repairs": [raw, {**structured, "provider_failure": "HTTP 402"}]}]) == 0
+    assert complete_provider_pairs([{"repairs": [raw, {**structured, "repeat": 2}]}]) == 0
+    assert complete_provider_pairs([{"repairs": [raw, structured]}]) == 1
 
 
 def test_uvm_requires_a_completed_summary_and_the_reported_scoreboard_error():

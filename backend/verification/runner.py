@@ -93,12 +93,6 @@ def _parse_observations(stdout: str, parameters: ContractParameters) -> list[obj
     return get_contract_pack(parameters.contract_id).parse_observations(stdout)
 
 
-def _compare(
-    transactions: list[object], parameters: ContractParameters, observations: list[object]
-) -> list[object]:
-    return get_contract_pack(parameters.contract_id).compare(transactions, parameters, observations)
-
-
 def run_local_simulation(
     source: Path,
     transactions: list[object],

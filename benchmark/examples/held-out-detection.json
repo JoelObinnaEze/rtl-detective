@@ -1,0 +1,263 @@
+{
+  "formal_tools": {
+    "sby": "SBY v0.66-4-gd3e72d2",
+    "yosys": "Yosys 0.66+181 (git sha1 afe6b18f2, Release, Clang /usr/bin/clang++ 18.1.8)",
+    "z3": "Z3 version 4.15.5 - 64 bit"
+  },
+  "limits": {
+    "attempts_per_trial": 1,
+    "evidence_budget_bytes_per_arm": 2600,
+    "max_output_tokens": 3072
+  },
+  "manifest_sha256": "15ed5969c8af279215e14cf3807a330447995aeeca389a5a1c00c8c140b1a170",
+  "mode": "detection",
+  "records": [
+    {
+      "checker": null,
+      "detection": {
+        "directed": {
+          "first_mismatch": null,
+          "stage": "directed",
+          "status": "passed",
+          "verilator": "Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260702"
+        },
+        "formal": {
+          "formal_result": {
+            "depth": 12,
+            "mode": "bmc",
+            "source_sha256": "d98e498a8e506833b8c8b7b03ff3761a321556cc62a02573d3ef37dcc8b4a084",
+            "status": "PASS",
+            "verdict": "bounded_pass",
+            "waveforms": []
+          },
+          "stage": "formal",
+          "status": "passed"
+        },
+        "seeded": {
+          "first_mismatch": null,
+          "stage": "seeded",
+          "status": "passed",
+          "verilator": "Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260702"
+        }
+      },
+      "family": "clean-control",
+      "first_arm": null,
+      "id": "clean",
+      "kind": "clean",
+      "repairs": [],
+      "source_sha256": "d98e498a8e506833b8c8b7b03ff3761a321556cc62a02573d3ef37dcc8b4a084",
+      "split": "evaluation"
+    },
+    {
+      "checker": "stall_acceptance",
+      "detection": {
+        "directed": {
+          "first_mismatch": {
+            "checker_id": "stall_acceptance",
+            "cycle": 3,
+            "expected": 0,
+            "observed": 4
+          },
+          "stage": "directed",
+          "status": "detected",
+          "verilator": "Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260702"
+        },
+        "formal": {
+          "formal_skipped": true,
+          "stage": "directed",
+          "status": "detected"
+        },
+        "seeded": {
+          "simulation_skipped": true,
+          "stage": "directed",
+          "status": "detected"
+        }
+      },
+      "family": "slot-backpressure",
+      "first_arm": "directed",
+      "id": "stall",
+      "kind": "injected",
+      "repairs": [],
+      "source_sha256": "56fddc1f9e6fafbd95884240755eab676d3c4cc68978a680ff5608a668e3b95e",
+      "split": "evaluation"
+    },
+    {
+      "checker": "refresh_priority_acceptance",
+      "detection": {
+        "directed": {
+          "first_mismatch": {
+            "checker_id": "refresh_priority_acceptance",
+            "cycle": 4,
+            "expected": 4,
+            "observed": 1
+          },
+          "stage": "directed",
+          "status": "detected",
+          "verilator": "Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260702"
+        },
+        "formal": {
+          "formal_skipped": true,
+          "stage": "directed",
+          "status": "detected"
+        },
+        "seeded": {
+          "simulation_skipped": true,
+          "stage": "directed",
+          "status": "detected"
+        }
+      },
+      "family": "refresh-ordering",
+      "first_arm": "directed",
+      "id": "refresh",
+      "kind": "injected",
+      "repairs": [],
+      "source_sha256": "c545ef3ca431e42f5e58016ac3697ff0d32cfd3a1aca06ad25bddb74bed79c82",
+      "split": "evaluation"
+    },
+    {
+      "checker": "registered_request",
+      "detection": {
+        "directed": {
+          "first_mismatch": null,
+          "stage": "directed",
+          "status": "passed",
+          "verilator": "Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260702"
+        },
+        "formal": {
+          "formal_skipped": true,
+          "stage": "seeded",
+          "status": "detected"
+        },
+        "seeded": {
+          "first_mismatch": {
+            "checker_id": "registered_request",
+            "cycle": 17,
+            "expected": {
+              "address": 98185619,
+              "data": 0,
+              "length": 254,
+              "operation": 0
+            },
+            "observed": {
+              "address": 98185619,
+              "data": 0,
+              "length": 126,
+              "operation": 0
+            }
+          },
+          "stage": "seeded",
+          "status": "detected",
+          "verilator": "Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260702"
+        }
+      },
+      "family": "read-payload-width",
+      "first_arm": "seeded",
+      "id": "read-length",
+      "kind": "injected",
+      "repairs": [],
+      "source_sha256": "0734a79c4650837e243c2441ec8b7dccb7a453fc5ec99d56fef447a640b12b7a",
+      "split": "evaluation"
+    },
+    {
+      "checker": "scanout_service",
+      "detection": {
+        "directed": {
+          "first_mismatch": null,
+          "stage": "directed",
+          "status": "passed",
+          "verilator": "Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260702"
+        },
+        "formal": {
+          "formal_result": {
+            "depth": 12,
+            "mode": "bmc",
+            "source_sha256": "eb1e1a826aef311caa14575316a55fa215fc86dd1cb5ddd669c16529f8095ac3",
+            "status": "FAIL",
+            "verdict": "counterexample",
+            "waveforms": [
+              "result\\engine_0\\trace.vcd"
+            ]
+          },
+          "stage": "formal",
+          "status": "detected"
+        },
+        "seeded": {
+          "first_mismatch": null,
+          "stage": "seeded",
+          "status": "passed",
+          "verilator": "Verilator 5.050 2026-07-01 rev vUNKNOWN-built20260702"
+        }
+      },
+      "family": "bounded-scanout-service",
+      "first_arm": "formal",
+      "id": "service-guard",
+      "kind": "injected",
+      "repair_eligibility": "requires a reproducible simulation mismatch",
+      "repairs": [],
+      "source_sha256": "eb1e1a826aef311caa14575316a55fa215fc86dd1cb5ddd669c16529f8095ac3",
+      "split": "evaluation"
+    }
+  ],
+  "repeat_count": 1,
+  "schema_version": 1,
+  "source_revision": "6c326ffa6f8ea3d423ebe5f2a2eacbd335ca2d58",
+  "summary": {
+    "detection": {
+      "directed": {
+        "clean": 1,
+        "detected": 2,
+        "false_alarms": 0,
+        "inconclusive": [],
+        "known_buggy": 4
+      },
+      "formal": {
+        "clean": 1,
+        "detected": 4,
+        "false_alarms": 0,
+        "inconclusive": [],
+        "known_buggy": 4
+      },
+      "seeded": {
+        "clean": 1,
+        "detected": 3,
+        "false_alarms": 0,
+        "inconclusive": [],
+        "known_buggy": 4
+      }
+    },
+    "reduction": {
+      "attempted_cases": 0,
+      "elapsed_seconds": 0,
+      "original_cycles": 0,
+      "reduced_cycles": 0,
+      "reproduced": 0,
+      "retained_ratio": null
+    },
+    "repair": {
+      "raw_logs": {
+        "attempted_trials": 0,
+        "end_to_end_seconds": 0,
+        "false_accepts": 0,
+        "inconclusive_adjudications": 0,
+        "independently_accepted": 0,
+        "model_calls": 0,
+        "provider_failures": 0,
+        "reported_tokens": 0,
+        "screening_accepted": 0,
+        "screening_accepted_with_completed_adjudication": 0
+      },
+      "structured_replay": {
+        "attempted_trials": 0,
+        "end_to_end_seconds": 0,
+        "false_accepts": 0,
+        "inconclusive_adjudications": 0,
+        "independently_accepted": 0,
+        "model_calls": 0,
+        "provider_failures": 0,
+        "reported_tokens": 0,
+        "screening_accepted": 0,
+        "screening_accepted_with_completed_adjudication": 0
+      }
+    }
+  }
+}

@@ -23,3 +23,17 @@ python -m backend.held_out --mode live --repeats 2 --artifacts artifacts/held-ou
 ```
 
 The detection and live runs use the formal toolchain from [the formal setup](FORMAL.md). Recorded mode needs Verilator and Python dependencies. Live mode also uses the configured Nebius model and the Docker worker. `results.json` records per-case detection status, simulator versions, repair decisions, token use, provider latency, reduction runtime, and end-to-end runtime. The [result schema](../benchmark/manifests/held-out-results-v1.schema.json) describes the fields. False accepts use as denominator the screening passes with completed independent adjudication. Missing billing measurements use `null`.
+
+## Measured results
+
+| Detection arm | Defects found | False alarms |
+|---|---:|---:|
+| Directed | 2/4 | 0/1 |
+| Directed and seeded | 3/4 | 0/1 |
+| Directed, seeded, and formal | 4/4 | 0/1 |
+
+The directed checks found slot backpressure and refresh-ordering faults. Seeded tests found read-length truncation, and the formal check found the disabled scanout service at level `65535`. The three simulation reproducers retained 16 of 114 original cycles (14.0%) after 202.182 seconds of reduction. All three reduced replays reproduced the original signature. [Detection-only result](../benchmark/examples/held-out-detection.json)
+
+The live run requested two paired trials per eligible defect using `nvidia/nemotron-3-super-120b-a12b`. Nebius returned HTTP 402 for all 12 requests. Each arm therefore had six provider failures, zero proposals, and zero completed adjudications. One already-blocked trial also recorded a local asset-lock change. The run yielded zero complete provider pairs, so live repair rates and false-accept rates are unavailable. The provider returned no usage or cost measurements. [Sanitized blocked-run record](../benchmark/examples/held-out-live-blocked.json)
+
+The recorded CI exercise had one screening pass and one independent pass per arm, with zero provider calls. This verified the compare-and-judge flow with the same canned candidate. [Recorded-run result](../benchmark/examples/held-out-recorded.json)

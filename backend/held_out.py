@@ -204,6 +204,17 @@ def aggregate(records: list[dict[str, object]]) -> dict[str, object]:
     }}
 
 
+def complete_provider_pairs(records: list[dict[str, object]]) -> int:
+    complete = 0
+    for row in records:
+        replies_by_repeat: dict[int, set[str]] = {}
+        for trial in row["repairs"]:
+            if trial["model_calls"] and "model" in trial and "provider_failure" not in trial:
+                replies_by_repeat.setdefault(trial["repeat"], set()).add(trial["arm"])
+        complete += sum(arms == set(REPAIR_ARMS) for arms in replies_by_repeat.values())
+    return complete
+
+
 def run(artifacts: Path, mode: str, repeats: int) -> bool:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     if manifest["source_revision"] != REVISION or manifest["source_sha256"] != SOURCE_HASH:
@@ -265,6 +276,8 @@ def run(artifacts: Path, mode: str, repeats: int) -> bool:
                          "attempts_per_trial", "max_output_tokens")}, "source_revision": REVISION,
               "formal_tools": {"sby": version("sby", "--version"), "yosys": version("yosys", "-V"),
                                "z3": version("z3", "--version")}, "summary": summary, "records": records}
+    if mode == "live":
+        report["complete_provider_pairs"] = complete_provider_pairs(records)
     write_json(artifacts / "results.json", report)
     if mode == "recorded":
         return all(summary["repair"][arm]["independently_accepted"] == repeats for arm in REPAIR_ARMS)
@@ -274,7 +287,7 @@ def run(artifacts: Path, mode: str, repeats: int) -> bool:
             return False
         if detected in {"directed", "seeded"} and row["detection"][detected]["first_mismatch"]["checker_id"] != row["checker"]:
             return False
-    return True
+    return mode != "live" or report["complete_provider_pairs"] > 0
 
 
 def main() -> int:

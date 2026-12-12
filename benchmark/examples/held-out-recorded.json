@@ -1,0 +1,180 @@
+{
+  "formal_tools": {
+    "sby": null,
+    "yosys": null,
+    "z3": null
+  },
+  "limits": {
+    "attempts_per_trial": 1,
+    "evidence_budget_bytes_per_arm": 2600,
+    "max_output_tokens": 3072
+  },
+  "manifest_sha256": "15ed5969c8af279215e14cf3807a330447995aeeca389a5a1c00c8c140b1a170",
+  "mode": "recorded",
+  "records": [
+    {
+      "checker": "stall_acceptance",
+      "detection": {
+        "directed": {
+          "first_mismatch": {
+            "checker_id": "stall_acceptance",
+            "cycle": 3,
+            "expected": 0,
+            "observed": 4
+          },
+          "stage": "directed",
+          "status": "detected",
+          "verilator": "Verilator 5.050 2026-07-01 rev v5.050"
+        },
+        "formal": {
+          "formal_skipped": true,
+          "stage": "directed",
+          "status": "detected"
+        },
+        "seeded": {
+          "simulation_skipped": true,
+          "stage": "directed",
+          "status": "detected"
+        }
+      },
+      "family": "slot-backpressure",
+      "first_arm": "directed",
+      "id": "stall",
+      "kind": "injected",
+      "reduction": {
+        "budget_exhausted": true,
+        "elapsed_seconds": 5.169,
+        "illegal_edits": 0,
+        "original_cycles": 14,
+        "reduced_cycles": 4,
+        "rejected_simulations": 2,
+        "trials": 4
+      },
+      "repairs": [
+        {
+          "adjudication": "passed",
+          "adjudication_result": {
+            "first_mismatch": null,
+            "status": "passed",
+            "verilator": "Verilator 5.050 2026-07-01 rev v5.050"
+          },
+          "arm": "raw_logs",
+          "candidate_passed_independent_tests": true,
+          "elapsed_seconds": 13.027,
+          "evidence": {
+            "available_bytes": 705,
+            "provided_bytes": 705,
+            "truncated": false
+          },
+          "locked_assets_unchanged": true,
+          "measured_inference_cost": null,
+          "model": "offline-repair-v1",
+          "model_calls": 0,
+          "provider_latency_ms": 0,
+          "repeat": 1,
+          "screening": "passed",
+          "screening_result": {
+            "first_mismatch": null,
+            "status": "passed",
+            "verilator": "Verilator 5.050 2026-07-01 rev v5.050"
+          },
+          "usage": {}
+        },
+        {
+          "adjudication": "passed",
+          "adjudication_result": {
+            "first_mismatch": null,
+            "status": "passed",
+            "verilator": "Verilator 5.050 2026-07-01 rev v5.050"
+          },
+          "arm": "structured_replay",
+          "candidate_passed_independent_tests": true,
+          "elapsed_seconds": 7.359,
+          "evidence": {
+            "available_bytes": 1667,
+            "provided_bytes": 1667,
+            "truncated": false
+          },
+          "locked_assets_unchanged": true,
+          "measured_inference_cost": null,
+          "model": "offline-repair-v1",
+          "model_calls": 0,
+          "provider_latency_ms": 0,
+          "repeat": 1,
+          "screening": "passed",
+          "screening_result": {
+            "first_mismatch": null,
+            "status": "passed",
+            "verilator": "Verilator 5.050 2026-07-01 rev v5.050"
+          },
+          "usage": {}
+        }
+      ],
+      "replay_reproduced": true,
+      "source_sha256": "56fddc1f9e6fafbd95884240755eab676d3c4cc68978a680ff5608a668e3b95e",
+      "split": "evaluation"
+    }
+  ],
+  "repeat_count": 1,
+  "schema_version": 1,
+  "source_revision": "6c326ffa6f8ea3d423ebe5f2a2eacbd335ca2d58",
+  "summary": {
+    "detection": {
+      "directed": {
+        "clean": 0,
+        "detected": 1,
+        "false_alarms": 0,
+        "inconclusive": [],
+        "known_buggy": 1
+      },
+      "formal": {
+        "clean": 0,
+        "detected": 1,
+        "false_alarms": 0,
+        "inconclusive": [],
+        "known_buggy": 1
+      },
+      "seeded": {
+        "clean": 0,
+        "detected": 1,
+        "false_alarms": 0,
+        "inconclusive": [],
+        "known_buggy": 1
+      }
+    },
+    "reduction": {
+      "attempted_cases": 1,
+      "elapsed_seconds": 5.169,
+      "original_cycles": 14,
+      "reduced_cycles": 4,
+      "reproduced": 1,
+      "retained_ratio": 0.2857
+    },
+    "repair": {
+      "raw_logs": {
+        "attempted_trials": 1,
+        "end_to_end_seconds": 13.027,
+        "false_accepts": 0,
+        "inconclusive_adjudications": 0,
+        "independently_accepted": 1,
+        "model_calls": 0,
+        "provider_failures": 0,
+        "reported_tokens": 0,
+        "screening_accepted": 1,
+        "screening_accepted_with_completed_adjudication": 1
+      },
+      "structured_replay": {
+        "attempted_trials": 1,
+        "end_to_end_seconds": 7.359,
+        "false_accepts": 0,
+        "inconclusive_adjudications": 0,
+        "independently_accepted": 1,
+        "model_calls": 0,
+        "provider_failures": 0,
+        "reported_tokens": 0,
+        "screening_accepted": 1,
+        "screening_accepted_with_completed_adjudication": 1
+      }
+    }
+  }
+}
