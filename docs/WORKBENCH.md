@@ -1,6 +1,12 @@
 # RTL Detective repair workbench
 
-[RTL Investigator](../README.md) includes a web interface and CLI for the original FIFO and round-robin arbiter contracts. The [live workbench](https://rtl-detective.onrender.com) and [2:26 demo](https://youtu.be/XPPq5EEomiE) show that workflow. For the Rasterion experiments, use the [regression CLI](RASTERION.md).
+[RTL Investigator](../README.md) opens with an interactive [FPGA trace explorer](https://rtl-detective.onrender.com/). Select a cycle in the waveform or use the slider and arrow keys. **Next difference** advances to the next new mismatch and wraps to the first. The CSV contains both original signal sets. Read the [capture conditions](BOARD.md) or run the [regression CLI](RASTERION.md) for more detail.
+
+In [Run verification](https://rtl-detective.onrender.com/#verify), start with the default FIFO example. At cycle 7 the write and read both succeed, but the count falls to 1 instead of staying at 2. Try `case-005` for a clean comparison. The browser defaults to verification only. Check **Request an AI repair on failure** to allow provider calls. API clients can send `"verifyOnly": true` to skip provider calls even when a key is configured. Omitting the field preserves the original API behavior.
+
+### Original workbench
+
+The [2:26 video](https://youtu.be/XPPq5EEomiE) and screenshot show the original repair interface.
 
 ![RTL Detective workbench](assets/rtl-detective-thumbnail.png)
 
@@ -149,7 +155,8 @@ The general repair API accepts only these two interfaces. The Rasterion UVM envi
 
 | Endpoint | Purpose |
 |---|---|
-| `POST /api/runs` | Create an idempotent verification run |
+| `GET /api/captures/rasterion` | Compare the saved clean and injected FPGA captures |
+| `POST /api/runs` | Create an idempotent verification run with optional `verifyOnly` |
 | `GET /api/runs/{id}` | Read state and ordered events |
 | `GET /api/runs/{id}/events` | Stream the live event timeline |
 | `POST /api/runs/{id}/cancel` | Request cancellation between bounded stages |

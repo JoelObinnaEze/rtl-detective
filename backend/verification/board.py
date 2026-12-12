@@ -112,6 +112,21 @@ def decode_capture(data: bytes, tag: bytes) -> list[dict]:
     return rows
 
 
+def recorded_signals() -> dict:
+    """Serve the pinned trace as compact columns. This never opens a device."""
+    bundle = BOARD.parent / "examples" / "tang-nano-20k"
+    report = json.loads((bundle / "report.json").read_text(encoding="utf-8"))
+    signals = {}
+    for name in ("clean", "fault"):
+        metadata = report["captures"][name]
+        data = (bundle / name / "uart.bin").read_bytes()
+        if digest(data) != metadata["uart_sha256"]:
+            raise ValueError("recorded capture checksum mismatch")
+        rows = decode_capture(data, bytes.fromhex(metadata["build_tag"]))
+        signals[name] = {key: [row[key] for row in rows] for key in (*FLAGS, *FIELDS)}
+    return {"cycles": CYCLES, "seed": report["seed"], **signals}
+
+
 def programmer(gowin: Path) -> list:
     return [gowin / "Programmer/bin/programmer_cli.exe", "--device", "GW2AR-18C",
             "--cable-index", "1", "--frequency", "2.5MHz"]

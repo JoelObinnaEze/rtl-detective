@@ -21,6 +21,7 @@ class CreateRunRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     example_id: str | None = Field(default=None, alias="exampleId", min_length=1, max_length=64)
+    verify_only: bool = Field(default=False, alias="verifyOnly")
     source: str | None = Field(default=None, min_length=1, max_length=256 * 1024)
     contract_id: Literal["fifo", "arbiter"] = Field(default="fifo", alias="contractId")
     data_width: int = Field(default=8, alias="dataWidth", ge=1, le=64)
@@ -138,6 +139,12 @@ def create_app(
     @app.get("/api/examples")
     def examples() -> list[dict[str, object]]:
         return manager.examples()
+
+    @app.get("/api/captures/rasterion")
+    def rasterion_capture() -> JSONResponse:
+        from .verification.board import recorded_signals
+
+        return JSONResponse(recorded_signals(), headers={"Cache-Control": "public, max-age=3600"})
 
     @app.get("/api/health")
     def health() -> dict[str, object]:

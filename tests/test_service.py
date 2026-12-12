@@ -12,9 +12,22 @@ from backend.api import CreateRunRequest
 from backend.providers.nebius import DEFAULT_MODEL_ID, NebiusProvider
 from backend.service import RunManager
 from backend.storage import RunStore
-from backend.verification.runner import SimulationParameters
+from backend.verification.runner import SimulationParameters, example_key
 
 ROOT = Path(__file__).parents[1]
+
+
+def test_simulator_identity_changes_with_source_stimulus_or_tool(tmp_path: Path) -> None:
+    dut, tb = tmp_path / "dut.sv", tmp_path / "tb.sv"
+    dut.write_bytes(b"rtl")
+    tb.write_bytes(b"stimulus")
+    original = example_key(tmp_path, "5.050")
+    assert original != example_key(tmp_path, "5.051")
+    tb.write_bytes(b"new stimulus")
+    assert original != example_key(tmp_path, "5.050")
+    tb.write_bytes(b"stimulus")
+    dut.write_bytes(b"changed rtl")
+    assert original != example_key(tmp_path, "5.050")
 
 
 def test_provider_is_ready_with_key_and_verified_default_model(

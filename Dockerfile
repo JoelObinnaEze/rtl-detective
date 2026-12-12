@@ -17,6 +17,11 @@ WORKDIR /app
 COPY requirements.lock ./
 RUN pip install --no-cache-dir --only-binary=:all: -r requirements.lock
 
+COPY backend/ ./backend/
+COPY benchmark/designs/ ./benchmark/designs/
+COPY benchmark/manifests/cases.json ./benchmark/manifests/cases.json
+RUN python -m backend.verification.precompile
+
 COPY --chown=1000:1000 . .
 RUN mkdir -p /app/artifacts && chown 1000:1000 /app /app/artifacts
 

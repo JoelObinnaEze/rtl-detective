@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-12 — Interactive workbench
+
+- Added a browser-based waveform viewer, cycle comparison, trace events and CSV export using the recorded FPGA data.
+- Made AI repair opt-in in the browser so users can inspect failing simulations without inference. Existing API clients keep their previous defaults.
+- Moved compilation of the ten default examples into the Docker build to reduce memory use and startup time for each simulation.
+
 ## 2026-12-12 — Rasterion verification
 
 - Added a clocked arbiter scoreboard, functional coverage, stimulus reduction and replay to isolate the first incorrect transaction.

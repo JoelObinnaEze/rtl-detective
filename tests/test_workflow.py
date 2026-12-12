@@ -123,6 +123,21 @@ def passed(parameters: SimulationParameters) -> SimulationOutcome:
     return SimulationOutcome("passed", parameters, [], [], "", "", "Verilator 5.050", None)
 
 
+def test_verification_only_preserves_mismatch_and_never_contacts_provider(tmp_path: Path) -> None:
+    class NoNetwork(FakeProvider):
+        def verify_model(self) -> None:
+            raise AssertionError("unexpected provider call")
+
+    parameters = SimulationParameters(data_width=8, depth=3)
+    source = ROOT / "benchmark/designs/buggy/simultaneous_count.sv"
+    report = RepairWorkflow(provider=NoNetwork(""), verify_only=True,
+                            simulation_runner=lambda *_: mismatch(parameters)).run(source, parameters, tmp_path)
+    assert report.status == "unresolved" and report.verdict == "functional_mismatch"
+    assert report.baseline.failures[0].cycle == 3
+    assert report.run_limits.max_patch_attempts == 0
+    assert not report.attempts
+
+
 def test_correct_fifo_finishes_without_model_or_patch(tmp_path: Path) -> None:
     source_path = ROOT / "benchmark/designs/correct/reference_fifo.sv"
     provider = FakeProvider(source_path.read_text(encoding="utf-8"))

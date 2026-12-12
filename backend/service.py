@@ -153,7 +153,7 @@ class RunManager:
             try:
                 run_id = self.store.create_run(
                     stored_parameters,
-                    provider_mode="live",
+                    provider_mode="verify_only" if request.verify_only else "live",
                     source_kind=source_kind,
                     idempotency_key=idempotency_key,
                     request_hash=request_hash if idempotency_key else None,
@@ -165,7 +165,8 @@ class RunManager:
                 source_path = run_root / "original.sv"
                 source_path.write_text(source, encoding="utf-8")
                 self.store.append_event(run_id, "queued", "Run accepted by the single-worker queue")
-                self.executor.submit(self._execute_queued, run_id, source_path, source_kind, parameters)
+                self.executor.submit(self._execute_queued, run_id, source_path, source_kind, parameters,
+                                     request.verify_only)
                 slot_owned = False
                 return run_id
             finally:
@@ -173,10 +174,10 @@ class RunManager:
                     self._run_slots.release()
 
     def _execute_queued(
-        self, run_id: str, source: Path, source_kind: str, parameters: SimulationParameters
+        self, run_id: str, source: Path, source_kind: str, parameters: SimulationParameters, verify_only: bool
     ) -> None:
         try:
-            self._execute(run_id, source, source_kind, parameters)
+            self._execute(run_id, source, source_kind, parameters, verify_only)
         finally:
             self._run_slots.release()
 
@@ -186,7 +187,7 @@ class RunManager:
         return _UnavailableProvider()
 
     def _execute(
-        self, run_id: str, source: Path, source_kind: str, parameters: SimulationParameters
+        self, run_id: str, source: Path, source_kind: str, parameters: SimulationParameters, verify_only: bool = False
     ) -> None:
         run_root = self.runs_root / run_id
 
@@ -198,7 +199,8 @@ class RunManager:
         try:
             simulation_runner = run_container_simulation if source_kind == "upload" or docker_available() else run_local_simulation
             workflow = RepairWorkflow(
-                provider=self._provider(),
+                provider=_UnavailableProvider() if verify_only else self._provider(),
+                verify_only=verify_only,
                 max_patch_attempts=self.limits.max_patch_attempts,
                 simulation_timeout_seconds=self.limits.simulation_timeout_seconds,
                 on_event=on_event,

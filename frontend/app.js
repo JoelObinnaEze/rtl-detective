@@ -37,6 +37,7 @@ let activeRun = null;
 let eventStream = null;
 let examples = [];
 const requestedRun = new URLSearchParams(window.location.search).get("run");
+const repair = document.getElementById("repair");
 const terminalStates = ["completed", "unresolved", "invalid_input", "cancelled", "infrastructure_error"];
 
 const contractDetails = {
@@ -92,7 +93,7 @@ function renderExamples() {
     if (item.requesters) option.dataset.requesters = item.requesters;
     return option;
   }));
-  if (items.length === 0) example.append(element("option", "No bundled cases"));
+  if (items.length === 0) example.append(new Option("No bundled cases", ""));
   example.dispatchEvent(new Event("change"));
 }
 
@@ -100,6 +101,7 @@ async function loadExamples() {
   try {
     examples = await api("/api/examples");
     renderExamples();
+    if (!activeRun) start.disabled = false;
   } catch (error) {
     example.replaceChildren(element("option", "Examples unavailable"));
     formError.textContent = error.message;
@@ -109,10 +111,12 @@ async function loadExamples() {
 async function loadHealth() {
   try {
     const health = await api("/api/health");
-    runtimeStatus.className = `runtime-status ${health.repairReady ? "ready" : "unavailable"}`;
-    runtimeStatus.textContent = health.repairReady
-      ? `Repair ready · ${health.provider.modelId}`
-      : "Verification ready · repair unavailable until NEBIUS_API_KEY is set";
+    runtimeStatus.className = "runtime-status ready";
+    runtimeStatus.textContent = health.worker.uploadsReady ? "Isolated worker available" : "Bundled examples only";
+    document.getElementById("paste-option").hidden = !health.worker.uploadsReady;
+    repair.disabled = !health.repairReady;
+    if (!health.repairReady) document.getElementById("repair-info").textContent =
+      "AI repair is unavailable. Simulation and downloads still work.";
   } catch (error) {
     runtimeStatus.className = "runtime-status unavailable";
     runtimeStatus.textContent = `Readiness unavailable · ${error.message}`;
@@ -152,8 +156,11 @@ function addEvent(event) {
 function renderEvidence(report) {
   const failure = report?.baseline?.failures?.[0];
   if (!failure) return;
+  document.getElementById("stimulus").textContent = Object.entries(failure.transaction ?? {})
+    .map(([name, value]) => name + "=" + value).join("  ·  ");
   const rows = Object.keys(failure.expected).map((signal) => {
     const row = element("tr");
+    if (failure.expected[signal] !== failure.observed[signal]) row.className = "different";
     [failure.cycle, signal, failure.expected[signal], failure.observed[signal]].forEach((value) => {
       row.append(element("td", String(value)));
     });
@@ -176,7 +183,11 @@ function renderProof(report) {
   const request = requests.at(-1);
   const totalTokens = requests.reduce((sum, item) => sum + (item?.usage?.total_tokens || 0), 0);
   const verification = attempt?.verification;
-  const gates = [
+  const gates = report?.run_limits?.max_patch_attempts === 0 ? [
+    ["Tested cycles", report?.baseline_summary?.transaction_count ?? "Unavailable"],
+    ["Locked assets", report?.integrity?.locked_assets_unchanged ? "Unchanged" : "Not verified"],
+    ["AI requests", "Disabled"],
+  ] : [
     ["Baseline", report?.baseline_summary?.status || "not completed"],
     ["NVIDIA model", request ? `${request.model_id}${totalTokens ? ` · ${totalTokens} tokens` : ""}` : "not called"],
     ["Reproducer", verification?.reproducer?.status || "not required"],
@@ -185,6 +196,9 @@ function renderProof(report) {
     ["Repair attempts", `${report?.attempts?.length || 0} / ${report?.run_limits?.max_patch_attempts || 0}`],
   ];
   proofClaim.textContent = report?.claim || "No proof claim was recorded.";
+  if (report?.verdict === "functional_mismatch") {
+    proofClaim.textContent = "Mismatch found. Verification only, no repair requested.";
+  }
   proofGates.replaceChildren(...gates.map(([label, value]) => {
     const item = element("div");
     item.append(element("dt", label), element("dd", value));
@@ -217,11 +231,13 @@ async function finishRun(record = null) {
   record ||= await api(`/api/runs/${activeRun}`);
   record.events.forEach(addEvent);
   setStatus(record.status);
-  runTitle.textContent = record.verdict ? record.verdict.replaceAll("_", " ") : record.status;
+  const labels = {functional_mismatch: "Signal mismatch found", no_failure_found_in_tested_cases: "All tested cycles passed",
+    provider_error: "AI repair unavailable", simulation_timeout: "Simulation timed out"};
+  runTitle.textContent = labels[record.verdict] || (record.verdict || record.status).replaceAll("_", " ");
+  if (record.verdict === "functional_mismatch") status.textContent = "MISMATCH";
   cancel.hidden = true;
   refresh.hidden = true;
-  start.disabled = false;
-  await loadArtifacts();
+  try { await loadArtifacts(); } finally { start.disabled = false; }
 }
 
 function handleRunError(error) {
@@ -242,6 +258,8 @@ async function recoverRun() {
       setStatus(record.status);
       formError.textContent = "";
       refresh.hidden = true;
+      cancel.hidden = false;
+      start.disabled = true;
       followRun();
     }
   } catch (error) {
@@ -264,6 +282,7 @@ function followRun() {
     finishRun().catch(handleRunError);
   });
   eventStream.onerror = () => {
+    eventStream.close();
     formError.textContent = "Live updates disconnected. Refresh this run to recover its latest state.";
     refresh.hidden = false;
   };
@@ -293,6 +312,7 @@ form.addEventListener("submit", async (event) => {
     : { dataWidth: Number(dataWidth.value), depth: Number(depth.value) };
   const body = {
     contractId: contract.value,
+    verifyOnly: !repair.checked || repair.disabled,
     ...parameters,
     ...(useSource.checked ? { source: source.value } : { exampleId: example.value }),
   };
@@ -303,7 +323,9 @@ form.addEventListener("submit", async (event) => {
       body: JSON.stringify(body),
     });
     activeRun = created.id;
+    const inspecting = document.getElementById("verify-view").hidden;
     history.replaceState(null, "", `?run=${activeRun}`);
+    if (inspecting) history.replaceState(null, "", `?run=${activeRun}#trace`);
     emptyState.hidden = true;
     results.hidden = false;
     timeline.replaceChildren();
@@ -317,6 +339,7 @@ form.addEventListener("submit", async (event) => {
     refresh.hidden = true;
     cancel.hidden = false;
     followRun();
+    if (!inspecting && window.innerWidth < 850) document.getElementById("run-panel").scrollIntoView();
   } catch (error) {
     formError.textContent = error.message;
     start.disabled = false;
@@ -337,13 +360,31 @@ cancel.addEventListener("click", async () => {
 
 refresh.addEventListener("click", recoverRun);
 
-updateContract();
-loadExamples();
-loadHealth();
+let initialized = false;
+function syncView() {
+  const verify = location.hash === "#verify" || (!location.hash && location.search.includes("run="));
+  document.getElementById("trace-view").hidden = verify;
+  document.getElementById("verify-view").hidden = !verify;
+  document.title = "RTL Investigator · " + (verify ? "Run verification" : "Trace explorer");
+  for (const id of ["verify-link","explore-link"]) {
+    const link = document.getElementById(id);
+    if ((id === "verify-link") === verify) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  }
+  if (verify && !initialized) {
+    initialized = true;
+    updateContract();
+    loadExamples();
+    loadHealth();
+  }
+}
+window.addEventListener("hashchange", syncView);
+syncView();
 
 if (requestedRun) {
   if (/^[0-9a-f]{32}$/.test(requestedRun)) {
     activeRun = requestedRun;
+    start.disabled = true;
     emptyState.hidden = true;
     results.hidden = false;
     runId.textContent = activeRun;
