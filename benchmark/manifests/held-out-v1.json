@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "source_revision": "6c326ffa6f8ea3d423ebe5f2a2eacbd335ca2d58",
+  "source_sha256": "d98e498a8e506833b8c8b7b03ff3761a321556cc62a02573d3ef37dcc8b4a084",
+  "profile": "stress",
+  "parameters": {
+    "watermark": 4,
+    "write_cap": 2
+  },
+  "screening_seeds": [
+    19,
+    42
+  ],
+  "adjudication_seeds": [
+    301,
+    9901
+  ],
+  "evidence_budget_bytes_per_arm": 2600,
+  "attempts_per_trial": 1,
+  "max_output_tokens": 3072,
+  "cases": [
+    {
+      "id": "watermark",
+      "family": "threshold-boundary",
+      "split": "development",
+      "kind": "injected",
+      "first_arm": "directed",
+      "checker": "watermark_equal_acceptance",
+      "source_sha256": "e4c5df5358acbf3da0e48c457127d2e87c8f092c9bebefb0c874f8a3c43ef142"
+    },
+    {
+      "id": "clean",
+      "family": "clean-control",
+      "split": "evaluation",
+      "kind": "clean",
+      "first_arm": null,
+      "checker": null,
+      "source_sha256": "d98e498a8e506833b8c8b7b03ff3761a321556cc62a02573d3ef37dcc8b4a084"
+    },
+    {
+      "id": "stall",
+      "family": "slot-backpressure",
+      "split": "evaluation",
+      "kind": "injected",
+      "first_arm": "directed",
+      "checker": "stall_acceptance",
+      "source_sha256": "56fddc1f9e6fafbd95884240755eab676d3c4cc68978a680ff5608a668e3b95e"
+    },
+    {
+      "id": "refresh",
+      "family": "refresh-ordering",
+      "split": "evaluation",
+      "kind": "injected",
+      "first_arm": "directed",
+      "checker": "refresh_priority_acceptance",
+      "source_sha256": "c545ef3ca431e42f5e58016ac3697ff0d32cfd3a1aca06ad25bddb74bed79c82"
+    },
+    {
+      "id": "read-length",
+      "family": "read-payload-width",
+      "split": "evaluation",
+      "kind": "injected",
+      "first_arm": "seeded",
+      "checker": "registered_request",
+      "source_sha256": "0734a79c4650837e243c2441ec8b7dccb7a453fc5ec99d56fef447a640b12b7a"
+    },
+    {
+      "id": "service-guard",
+      "family": "bounded-scanout-service",
+      "split": "evaluation",
+      "kind": "injected",
+      "first_arm": "formal",
+      "checker": "scanout_service",
+      "source_sha256": "eb1e1a826aef311caa14575316a55fa215fc86dd1cb5ddd669c16529f8095ac3"
+    }
+  ]
+}
