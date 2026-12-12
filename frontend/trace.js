@@ -77,8 +77,10 @@
   }
 
   function draw() {
+    // With a missing or stale stylesheet, changing the bitmap can also change
+    // the layout size and repeatedly trigger ResizeObserver on HiDPI displays.
     const width = wave.clientWidth;
-    if (!trace || !width) return;
+    if (!trace || !width || width > 1600 || wave.clientHeight < 240 || wave.clientHeight > 360) return;
     const small = width < 650;
     const ratio = Math.min(window.devicePixelRatio || 1, 2);
     const height = wave.clientHeight;

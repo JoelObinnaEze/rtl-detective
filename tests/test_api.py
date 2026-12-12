@@ -74,6 +74,14 @@ def test_run_api_contract_and_security_headers(tmp_path: Path) -> None:
     assert client.get("/api/examples").json()[0]["id"] == "case-005"
 
 
+@pytest.mark.parametrize("path", ["/", "/styles.css", "/app.js", "/trace.js"])
+def test_workbench_assets_revalidate_across_deployments(tmp_path: Path, path: str) -> None:
+    client = TestClient(create_app(StubManager(tmp_path)))
+    response = client.get(path)
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-cache"
+
+
 def test_capture_endpoint_returns_paired_signals_without_a_simulation(tmp_path: Path) -> None:
     manager = StubManager(tmp_path)
     response = TestClient(create_app(manager)).get("/api/captures/rasterion")
