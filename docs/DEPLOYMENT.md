@@ -1,4 +1,12 @@
-# Render deployment
+# GitHub Pages frontend and Render backend
+
+The [public demo](https://joelobinnaeze.github.io/rtl-detective/) runs the trace explorer from GitHub Pages. The recordings, waveform controls, event descriptions, signal inspector and CSV export all work with Render asleep. Selecting **Run verification** opens the static case selector and requests health from the [Render service](https://rtl-detective.onrender.com/). A simulator cold start can take a minute. Retry only the connection if it fails. The browser never retries a simulation submission automatically.
+
+## Publishing the frontend
+
+The repository uses GitHub Actions as its Pages source. After tests pass on a push to `main`, CI runs `python3 -S -m backend.pages` and uploads only `artifacts/pages`. The deploy job uses the `github-pages` environment. For a local build, run the same command in a checkout with no existing `artifacts/pages` directory. The build reads the two pinned UART files and the public example fields. No provider configuration, user runs or arbitrary repository files are published.
+
+The Render API accepts browser requests from the exact origin `https://joelobinnaeze.github.io`. CORS applies to the entire origin, including other Pages projects under that hostname. It grants no credentialed access and does not authenticate API clients. The static page connects only to its own origin and `https://rtl-detective.onrender.com`. If either domain changes, update the origin in `backend/api.py`, the service URL in `backend/pages.py` and the deployment tests. Deploy API changes to Render separately from Pages. The same-origin Render and localhost interfaces remain available for direct use.
 
 The judge build uses the included `Dockerfile` and `render.yaml` on Render's free web-service tier. It matches the application's one-worker SQLite architecture and keeps hosting separate from the Nebius inference budget. The manual Linux VM path below remains the rollback option.
 
@@ -11,7 +19,7 @@ The judge build uses the included `Dockerfile` and `render.yaml` on Render's fre
 
 ### Memory and CPU budget
 
-The trace viewer reads a small, fixed JSON response from `/api/captures/rasterion`. The server decodes two checked UART files. The browser draws the waveform, compares signals and exports CSV without starting any simulation. The verification tab requests the health and example lists only when opened.
+On GitHub Pages the viewer reads `./rasterion.json`. Direct Render and localhost visits use `/api/captures/rasterion` with the same decoder. The browser draws the waveform, compares signals and exports CSV without starting any simulation.
 
 Docker builds and validates the ten default Verilator executables once, serially. The image retains the executables in `/opt/rtl-examples`. The worker only uses an executable when the RTL, generated testbench and Verilator version match its digest. It runs each simulation anew and compares fresh observations. A different testbench, custom parameters or a changed candidate can require runtime compilation. Keep one worker and one queued or active run on the free tier. Uploaded RTL still requires the isolated Docker worker.
 

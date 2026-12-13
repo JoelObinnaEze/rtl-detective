@@ -16,6 +16,7 @@ from backend.agent.proof import RunLimits
 from backend.agent.workflow import RepairWorkflow, RunEvent, WorkflowReport
 from backend.api import TERMINAL_STATES, CreateRunRequest
 from backend.providers.nebius import DEFAULT_MODEL_ID, NebiusProvider, ProviderError
+from backend.public_examples import public_examples
 from backend.storage import RunStore
 from backend.verification.runner import (
     SimulationParameters,
@@ -77,16 +78,7 @@ class RunManager:
         self._recover_incomplete_runs()
 
     def examples(self) -> list[dict[str, object]]:
-        examples = []
-        for item in self._examples:
-            contract_id = item.get("contract_id", "fifo")
-            public = {"id": item["id"], "contractId": contract_id}
-            if contract_id == "arbiter":
-                public["requesters"] = item["requesters"]
-            else:
-                public.update({"dataWidth": item["data_width"], "depth": item["depth"]})
-            examples.append(public)
-        return examples
+        return public_examples(self._examples)
 
     def health(self) -> dict[str, object]:
         configured = bool(os.getenv("NEBIUS_API_KEY"))

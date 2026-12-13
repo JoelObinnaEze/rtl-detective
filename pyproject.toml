@@ -18,7 +18,7 @@ dependencies = [
 
 [project.urls]
 Repository = "https://github.com/JoelObinnaEze/rtl-detective"
-Demo = "https://rtl-detective.onrender.com"
+Demo = "https://joelobinnaeze.github.io/rtl-detective/"
 
 [project.optional-dependencies]
 test = ["httpx2==2.13.1", "pytest==9.0.3"]

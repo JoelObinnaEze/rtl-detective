@@ -269,7 +269,7 @@
     loading = true;
     byId("retry").hidden = true;
     try {
-      const response = await fetch("/api/captures/rasterion");
+      const response = await fetch(document.documentElement.dataset.apiOrigin ? "./rasterion.json" : "/api/captures/rasterion");
       if (!response.ok) throw new Error();
       trace = await response.json();
       keys = Object.keys(trace.clean);

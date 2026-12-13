@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-12 — GitHub Pages
+
+- Published the trace explorer, saved FPGA captures and example catalog as static files so visitors can investigate the first mismatch while Render sleeps.
+- Routed live verification, event streams and downloads to Render. Added a startup message and retry control for the backend connection.
+
 ## 2026-12-12 — Interactive workbench
 
 - Added a browser-based waveform viewer, cycle comparison, trace events and CSV export using the recorded FPGA data.

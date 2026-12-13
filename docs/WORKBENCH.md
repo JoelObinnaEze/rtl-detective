@@ -1,8 +1,8 @@
 # RTL Detective repair workbench
 
-[RTL Investigator](../README.md) opens with an interactive [FPGA trace explorer](https://rtl-detective.onrender.com/). Select a cycle in the waveform or use the slider and arrow keys. **Next difference** advances to the next new mismatch and wraps to the first. The CSV contains both original signal sets. Read the [capture conditions](BOARD.md) or run the [regression CLI](RASTERION.md) for more detail.
+[RTL Investigator](../README.md) opens with an interactive [FPGA trace explorer](https://joelobinnaeze.github.io/rtl-detective/). Select a cycle in the waveform or use the slider and arrow keys. **Next difference** advances to the next new mismatch and wraps to the first. The CSV contains both original signal sets. Read the [capture conditions](BOARD.md) or run the [regression CLI](RASTERION.md) for more detail.
 
-In [Run verification](https://rtl-detective.onrender.com/#verify), start with the default FIFO example. At cycle 7 the write and read both succeed, but the count falls to 1 instead of staying at 2. Try `case-005` for a clean comparison. The browser defaults to verification only. Check **Request an AI repair on failure** to allow provider calls. API clients can send `"verifyOnly": true` to skip provider calls even when a key is configured. Omitting the field preserves the original API behavior.
+In [Run verification](https://joelobinnaeze.github.io/rtl-detective/#verify), start with the default FIFO example. At cycle 7 the write and read both succeed, but the count falls to 1 instead of staying at 2. Try `case-005` for a clean comparison. The browser defaults to verification only. Check **Request an AI repair on failure** to allow provider calls. API clients can send `"verifyOnly": true` to skip provider calls even when a key is configured. Omitting the field preserves the original API behavior.
 
 ### Original workbench
 
