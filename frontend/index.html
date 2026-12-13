@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Compare two FPGA captures cycle by cycle, then run FIFO and arbiter tests with Verilator.">
   <title>RTL Investigator · Trace explorer</title>
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/styles.css?v=trace-2">
-  <script src="/app.js?v=trace-2" defer></script>
-  <script src="/trace.js?v=trace-2" defer></script>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+  <script src="./trace.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#workspace">Skip to workspace</a>
   <header class="topbar">
     <div class="wrap nav">
-      <a class="brand" href="/"><img src="/favicon.svg" alt="" width="34" height="34">RTL Investigator</a>
+      <a class="brand" href="./"><img src="./favicon.svg" alt="" width="34" height="34">RTL Investigator</a>
       <nav aria-label="Workspace">
         <a id="explore-link" href="#trace" aria-current="page"><svg viewBox="0 0 24 24"><path d="M2 12h5V5h5v14h5v-7h5"/></svg>Trace explorer</a>
         <a id="verify-link" href="#verify"><svg viewBox="0 0 24 24"><path d="m6 4 13 8-13 8Z"/></svg>Run verification</a>
@@ -80,7 +80,9 @@
           <h1>Run verification</h1>
           <p class="metadata">Check a SystemVerilog design against directed and seeded tests.</p>
         </div>
-        <p id="runtime-status" role="status" aria-live="polite">Checking simulator…</p>
+        <div><p id="runtime-status" role="status" aria-live="polite">Checking simulator…</p>
+          <button type="button" id="reconnect" hidden>Retry connection</button>
+        </div>
       </div>
       <div class="live">
       <aside class="setup card" aria-label="Verification setup">

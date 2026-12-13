@@ -38,6 +38,8 @@ let eventStream = null;
 let examples = [];
 const requestedRun = new URLSearchParams(window.location.search).get("run");
 const repair = document.getElementById("repair");
+const apiOrigin = document.documentElement.dataset.apiOrigin || "";
+const reconnect = document.getElementById("reconnect");
 const terminalStates = ["completed", "unresolved", "invalid_input", "cancelled", "infrastructure_error"];
 
 const contractDetails = {
@@ -72,12 +74,17 @@ function element(tag, text, className) {
   return node;
 }
 
-async function api(path, options) {
-  const response = await fetch(path, options);
+async function fetchJSON(url, options) {
+  const response = await fetch(url, options);
   let body = null;
   try { body = await response.json(); } catch { body = null; }
   if (!response.ok) throw new Error(body?.error?.message || body?.detail || `Request failed (${response.status})`);
+  if (body === null) throw new Error("The service is still starting.");
   return body;
+}
+
+function api(path, options) {
+  return fetchJSON(apiOrigin + path, options);
 }
 
 function renderExamples() {
@@ -98,30 +105,59 @@ function renderExamples() {
 }
 
 async function loadExamples() {
-  try {
-    examples = await api("/api/examples");
-    renderExamples();
-    if (!activeRun) start.disabled = false;
-  } catch (error) {
-    example.replaceChildren(element("option", "Examples unavailable"));
-    formError.textContent = error.message;
-  }
+  if (examples.length) return;
+  examples = apiOrigin ? await fetchJSON("./examples.json") : await api("/api/examples");
+  renderExamples();
 }
 
 async function loadHealth() {
+  // Only readiness checks are retried. Never automatically resubmit a run.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      const health = await api("/api/health", {signal: AbortSignal.timeout(30000)});
+      if (!health.worker) throw new Error("Simulator unavailable");
+      return health;
+    } catch (error) {
+      if (!apiOrigin || attempt >= 2) throw error;
+      await new Promise(resolve => setTimeout(resolve, 3000));
+    }
+  }
+}
+
+async function connect() {
+  reconnect.hidden = true;
+  start.disabled = true;
+  runtimeStatus.className = "runtime-status";
+  runtimeStatus.textContent = apiOrigin
+    ? "Connecting to Render. A sleeping simulator can take a minute to start."
+    : "Checking simulator…";
   try {
-    const health = await api("/api/health");
+    const [health] = await Promise.all([loadHealth(), loadExamples()]);
     runtimeStatus.className = "runtime-status ready";
     runtimeStatus.textContent = health.worker.uploadsReady ? "Isolated worker available" : "Bundled examples only";
     document.getElementById("paste-option").hidden = !health.worker.uploadsReady;
     repair.disabled = !health.repairReady;
     if (!health.repairReady) document.getElementById("repair-info").textContent =
       "AI repair is unavailable. Simulation and downloads still work.";
-  } catch (error) {
+    if (requestedRun && /^[0-9a-f]{32}$/.test(requestedRun)) {
+      activeRun = requestedRun;
+      emptyState.hidden = true;
+      results.hidden = false;
+      runId.textContent = activeRun;
+      runTitle.textContent = "Loading saved run";
+      setStatus("queued");
+      await recoverRun();
+    } else {
+      if (requestedRun) formError.textContent = "This saved-run link is invalid.";
+      start.disabled = false;
+    }
+  } catch {
     runtimeStatus.className = "runtime-status unavailable";
-    runtimeStatus.textContent = `Readiness unavailable · ${error.message}`;
+    runtimeStatus.textContent = "Simulator unavailable. You can still explore the recorded traces.";
+    reconnect.hidden = false;
   }
 }
+reconnect.addEventListener("click", connect);
 
 function updateContract() {
   const isArbiter = contract.value === "arbiter";
@@ -212,7 +248,7 @@ async function loadArtifacts() {
   artifacts.replaceChildren(...items.map((item) => {
     const li = element("li");
     const link = element("a");
-    link.href = `/api/runs/${activeRun}/artifacts/${encodeURIComponent(item.name)}`;
+    link.href = `${apiOrigin}/api/runs/${activeRun}/artifacts/${encodeURIComponent(item.name)}`;
     link.append(element("span", item.name), element("small", `${Math.max(1, Math.round(item.size / 1024))} KiB`));
     li.append(link);
     return li;
@@ -271,7 +307,7 @@ async function recoverRun() {
 
 function followRun() {
   eventStream?.close();
-  eventStream = new EventSource(`/api/runs/${activeRun}/events`);
+  eventStream = new EventSource(`${apiOrigin}/api/runs/${activeRun}/events`);
   eventStream.addEventListener("run_event", (message) => {
     addEvent(JSON.parse(message.data));
     formError.textContent = "";
@@ -362,7 +398,7 @@ refresh.addEventListener("click", recoverRun);
 
 let initialized = false;
 function syncView() {
-  const verify = location.hash === "#verify" || (!location.hash && location.search.includes("run="));
+  const verify = location.hash === "#verify" || (!location.hash && Boolean(requestedRun || activeRun));
   document.getElementById("trace-view").hidden = verify;
   document.getElementById("verify-view").hidden = !verify;
   document.title = "RTL Investigator · " + (verify ? "Run verification" : "Trace explorer");
@@ -374,25 +410,9 @@ function syncView() {
   if (verify && !initialized) {
     initialized = true;
     updateContract();
-    loadExamples();
-    loadHealth();
+    connect();
   }
 }
 window.addEventListener("hashchange", syncView);
 syncView();
-
-if (requestedRun) {
-  if (/^[0-9a-f]{32}$/.test(requestedRun)) {
-    activeRun = requestedRun;
-    start.disabled = true;
-    emptyState.hidden = true;
-    results.hidden = false;
-    runId.textContent = activeRun;
-    runTitle.textContent = "Loading saved run";
-    setStatus("queued");
-    recoverRun();
-  } else {
-    formError.textContent = "This saved-run link is invalid.";
-  }
-}
 

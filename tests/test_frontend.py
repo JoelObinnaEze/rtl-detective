@@ -43,7 +43,7 @@ def test_frontend_explains_the_verification_pipeline_and_uses_precise_motion() -
     assert 'aria-label="Verification pipeline"' in html
     assert html.count('class="pipeline-step"') == 4
     assert 'class="button-label">Start verification</span>' in html
-    assert '<link rel="icon" href="/favicon.svg" type="image/svg+xml">' in html
+    assert '<link rel="icon" href="./favicon.svg" type="image/svg+xml">' in html
     assert (ROOT / "frontend/favicon.svg").is_file()
     assert "transition: all" not in styles
     assert "min-width: 320px" not in styles
